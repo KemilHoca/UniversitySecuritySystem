@@ -334,6 +334,10 @@ select is((select count(*)::int from public.turnikeler), 0, 'Öğrenci kapı env
 select throws_ok($$ select * from public.erisim_kayitlarini_listele() $$, '42501', null, 'Öğrenci güvenlik/yönetici kayıt listesine erişemez');
 select throws_ok($$ insert into public.erisim_kayitlari (olay_kimligi) values (gen_random_uuid()) $$, '42501', null, 'İstemci erişim kaydı ekleyemez');
 select throws_ok($$ update public.kartlar set durum = 'aktif' $$, '42501', null, 'İstemci tabloya doğrudan yazamaz');
+select ok((select count(*) from public.gecis_gecmisim(200)) > 0, '#27 Mobil geçmiş RPC kullanıcının kendi kayıtlarını döndürür');
+select is((select count(*)::int from public.gecis_gecmisim(200)),
+          (select count(*)::int from public.erisim_kayitlari where kullanici_id = (select ogr1 from t_ids) and donem_id = public.aktif_donem_id()) ,
+  '#27 Mobil geçmiş RPC yalnızca kendi kayıtlarını içerir (sayı RLS ile aynı)');
 select lives_ok($$ select public.kayip_kart_bildir('Kampüste kayboldu') $$, 'Öğrenci kayıp kart bildirir');
 set local role postgres;
 select is((select durum from public.kartlar where kart_uid = 'B0000004'), 'kayip'::public.kart_durumu, 'Kayıp bildirilen kart pasife alınır');

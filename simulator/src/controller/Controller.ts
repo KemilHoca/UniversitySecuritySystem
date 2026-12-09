@@ -163,7 +163,7 @@ export class Controller extends EventEmitter {
       const { komutlar } = await this.central.call<{ komutlar: GateCommand[] }>('komutlar')
       for (const cmd of komutlar) {
         await this.hardware.open(cmd.kapi_kodu, cmd.yon, 'terminal_komutu')
-        this.log('izin', `Terminal komutu uygulandı: ${cmd.kapi_kodu} ${cmd.yon === 'giris' ? 'giriş' : 'çıkış'} yönünde açıldı.`)
+        this.log('izin', `Merkez açma komutu uygulandı (güvenlik terminali veya turnike QR onayı): ${cmd.kapi_kodu} ${cmd.yon === 'giris' ? 'giriş' : 'çıkış'} yönünde açıldı.`)
         await this.central.call('komut_tamam', { komut_id: cmd.komut_id })
       }
     } catch (e) {

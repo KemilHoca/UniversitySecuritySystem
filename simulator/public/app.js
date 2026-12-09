@@ -10,7 +10,7 @@ const h = (tag, attrs = {}, ...children) => {
   return el
 }
 const saat = (iso) => (iso ? new Date(iso).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul' }) : '—')
-const ACANLAR = { sunucu_karari: 'sunucu kararı', terminal_komutu: 'terminal komutu', fiziksel_dugme: 'fiziksel düğme' }
+const ACANLAR = { sunucu_karari: 'sunucu kararı', terminal_komutu: 'merkez komutu (terminal / QR onayı)', fiziksel_dugme: 'fiziksel düğme' }
 
 async function api(path, body) {
   const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })

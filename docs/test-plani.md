@@ -24,6 +24,8 @@ node supabase/tests/functions/duman-testi.mjs
 | 2026-12-09 | Yerel Supabase (PostgreSQL 17, Docker), sıfırdan `db reset` sonrası | **129 / 129 geçti** |
 | 2026-12-09 | Bulut demo projesi (`dvhvgyjzkykareoqdsnh`, eu-west-1) — transaction geri alındı, veri değişmedi | **129 / 129 geçti** |
 | 2026-12-09 | Edge Function duman testi, yerel yığın (Aşama 3 sonrası) | **42 / 42 geçti** (art arda iki çalıştırma) |
+| 2026-12-09 | pgTAP (mobil geçmiş RPC testleri eklendikten sonra), yerel ve bulut | **131 / 131 geçti** (ikisi de) |
+| 2026-12-09 | Mobil uygulama: tip kontrolü, expo-doctor (20/20), Android ve iOS JS paket derlemesi (`expo export`) | geçti |
 | 2026-12-09 | Simülatör uçtan uca senaryoları (`simulator`: `npm run senaryolar`), yerel yığın | **32 / 32 geçti** |
 | 2026-12-09 | pgTAP, simülatör çalışırken art arda 8 çalıştırma (kilit çakışması düzeltmesi sonrası) | **8 / 8 çalıştırma geçti** |
 | 2026-12-09 | Web paneli, yerel yığın, tarayıcıda elle (bkz. §Web) | Aşağıdaki listede |
@@ -53,13 +55,13 @@ node supabase/tests/functions/duman-testi.mjs
 | 18 | İki terminal tüm kapıları ve günlük logları görür | DB | ✅ geçti |
 | 19 | Yönetici kapı açamaz | DB | ✅ geçti |
 | 20 | Bağlantı kesintisinde otomatik doğrulama durur | Simülatör | ✅ geçti: kart ve QR "doğrulanamadı", kapı açılmaz; fiziksel düğme açar; kuyruk bağlantı gelince aktarılır; tekrar aktarım idempotent; gerçek olay zamanı korunur (otomatik senaryo + simülatör arayüzünde elle) |
-| 21 | QR süre aşımı ve replay reddi (iki yön) | DB + Simülatör | ✅ geçti (simülatör okuyucusu + oturum açmış öğrenci API çağrısıyla iki yön) · mobil uygulama: bekliyor |
+| 21 | QR süre aşımı ve replay reddi (iki yön) | DB + Simülatör + Mobil | ✅ geçti · mobil uygulama (web önizlemesi): Akış 1 — uygulamanın QR'si simülatör okuyucusunda izin aldı, ikinci okutma "tekrar kullanım" ile reddedildi; Akış 2 — simülatörün challenge QR'si uygulamada yanıtlandı, simülatör turnikeyi açtı. Gerçek telefonda kamera ile tarama test edilmedi (bkz. sınırlar) |
 | 22 | 5 dk hareketsizlikte oturum sonu | DB | ✅ geçti · arayüz zamanlayıcısı yazıldı, 5 dk bekleyen tarayıcı testi yapılmadı |
 | 23 | Yönetici MFA olmadan işlem yapamaz | DB + Edge + Web | ✅ geçti (aal1 reddi, TOTP kaydı ve doğrulaması tarayıcıda) |
-| 24 | Kullanıcı kendi parolasını değiştirir | Edge | ✅ geçti (hatalı mevcut parola, zayıf parola, değişim, yeni parolayla giriş) · mobil: bekliyor |
+| 24 | Kullanıcı kendi parolasını değiştirir | Edge + Web + Mobil | ✅ geçti · mobil ekran sunucunun "Mevcut parola hatalı" yanıtını gösterdi |
 | 25 | Demo sıfırlama yalnızca demo verisini döndürür | DB | ✅ geçti |
 | 26 | Import önizleme, hata raporu, denetim | Edge + Web | ✅ sunucu: önizleme, satır hataları, kısmi aktarım, denetim kaydı · tarayıcı: CSV okuma, Türkçe başlık eşleştirme, sunucu doğrulama (aktarma düğmesi tarayıcıda tıklanmadı) |
-| 27 | Kullanıcı yalnızca kendi geçmişini görür | DB | ✅ geçti · mobil arayüz: bekliyor |
+| 27 | Kullanıcı yalnızca kendi geçmişini görür | DB + Mobil | ✅ geçti (RLS + `gecis_gecmisim` RPC testleri; mobil Geçmişim ekranı kendi QR/kart kayıtlarını listeledi) |
 
 Ek doğrulanan kurallar: tek rol (bileşik FK + ertelenmiş kısıt), kullanıcı türü değiştirilemez, pasif kart yeniden aktifleşmez, kart UID'si iki kart tablosu arasında benzersiz, olay idempotentliği, anti-passback yok, tek yönlü bariyerde ters yönlü geçiş engeli, denetleyici başka girişin okuyucusu adına olay gönderemez, kişisel cihazdan güvenlik paneli açılamaz, anon rol hiçbir tabloyu okuyamaz, istemci tablolara doğrudan yazamaz, kullanıcı pasifleştirmede kart/izin/oturum iptali, çalışma saati değişikliğinin karar motoruna anında yansıması.
 
@@ -77,6 +79,12 @@ Ek doğrulanan kurallar: tek rol (bileşik FK + ertelenmiş kısıt), kullanıc�
 - **Şüpheli geçiş yinelenen uyarı kontrolü** zaman penceresinin üst sınırını kontrol etmiyordu; daha sonraki bir uyarı, geçmiş zamanlı (çevrimdışı aktarılan) olayların uyarısını engelleyebiliyordu. → `20261209130200_uyari_pencere_duzeltmesi.sql`
 - **Kilit çakışması (deadlock):** denetleyici sinyali girişteki tüm kapı satırlarını her 5 sn'de güncelliyordu; demo sıfırlama ile karşılıklı kilitlenebiliyordu. → sinyal artık kilitli satırı atlar ve yalnızca gerektiğinde yazar (`20261209130400_sinyal_kilit_duzeltmesi.sql`).
 - Testler artık demo yöneticinin MFA kaydına dokunmaz (ayrı yerel test yöneticisi) ve simülatörün denetleyici anahtarını döndürmez.
+
+## Mobil (web önizlemesinde elle, 2026-12-09, yerel yığın)
+
+- Öğrenci girişi → dinamik QR (30 sn, otomatik yenileme) → Geçmişim → Hesabım (profil, kart, kayıp kart düğmesi) → Parolamı Değiştir.
+- Güvenlik görevlisi hesabı mobil uygulamaya alınmadı ("Bu uygulama öğrenci ve personel içindir").
+- **Test edilmedi:** gerçek telefonda kamera ile QR tarama, SecureStore (yalnızca telefonda çalışır; web önizlemesi localStorage kullanır), EAS derlemesi (Expo hesabı gerekir), kayıp kart bildirimi düğmesi (sunucu tarafı pgTAP ile testli).
 
 ## Bilinen sınırlar
 

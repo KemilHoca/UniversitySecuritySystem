@@ -826,6 +826,9 @@ isOneToOne: false
 "denetleyici_anahtari_olustur":
 { Args: { "p_denetleyici_id": string }; Returns: string
                            },
+"denetleyici_anahtari_olustur_sunucu":
+{ Args: { "p_kod": string }; Returns: string
+                           },
 "denetleyici_dogrula":
 { Args: { "p_anahtar": string,"p_kod": string }; Returns: Database["public"]['Enums']["kampus_girisi"]
                            },
@@ -840,6 +843,11 @@ isOneToOne: false
 "erisim_kayitlarini_listele":
 { Args: { "p_arama"?: string,"p_baslangic"?: string,"p_bitis"?: string,"p_donem_id"?: string,"p_kampus_girisi"?: Database["public"]['Enums']["kampus_girisi"],"p_limit"?: number,"p_once_sira_no"?: number,"p_sadece_ret"?: boolean }; Returns: {
               "cevrimdisi": boolean,"erisim_kaydi_id": string,"gecis_turu": Database["public"]['Enums']["gecis_turu"],"islem_yapan": string,"istisna": boolean,"kampus_girisi": Database["public"]['Enums']["kampus_girisi"],"kart_uid": string,"kaynak": Database["public"]['Enums']["erisim_kaynagi"],"kisi_adi": string,"kisi_turu": string,"manuel_neden": Database["public"]['Enums']["gelis_nedeni"],"manuel_neden_detayi": string,"nokta_kodu": string,"okuyucu_kodu": string,"olay_zamani": string,"plaka": string,"ret_nedeni": Database["public"]['Enums']["ret_nedeni"],"sira_no": number,"sonuc": Database["public"]['Enums']["erisim_sonucu"],"terminal_kodu": string,"yon": Database["public"]['Enums']["gecis_yonu"]
+            }[]
+                           },
+"gecis_gecmisim":
+{ Args: { "p_limit"?: number,"p_once_sira_no"?: number }; Returns: {
+              "gecis_turu": Database["public"]['Enums']["gecis_turu"],"kampus_girisi": Database["public"]['Enums']["kampus_girisi"],"kaynak": Database["public"]['Enums']["erisim_kaynagi"],"nokta_kodu": string,"olay_zamani": string,"ret_nedeni": Database["public"]['Enums']["ret_nedeni"],"sira_no": number,"sonuc": Database["public"]['Enums']["erisim_sonucu"],"yon": Database["public"]['Enums']["gecis_yonu"]
             }[]
                            },
 "guvenlik_mi":

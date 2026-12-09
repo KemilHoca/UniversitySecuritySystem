@@ -32,7 +32,7 @@ flowchart LR
 | Veritabanı | `supabase/migrations` | Veri modeli, bütünlük kısıtları, RLS, erişim karar motoru, değiştirilemez kayıtlar, şüpheli geçiş tespiti |
 | Edge Functions | `supabase/functions` | `service_role` gerektiren işler: panel oturumu açılışı (terminal imzası / MFA kontrolü), terminal eşleştirme, parola değişimi, Auth hesabı oluşturma ve içe aktarma, donanım denetleyicisi geçidi |
 | Web | `apps/web` | Güvenlik paneli (kulübe bilgisayarı) ve yönetici paneli |
-| Mobil | `apps/mobile` *(Aşama 4)* | Öğrenci/personel: profil, geçiş geçmişi, parola, kayıp kart, iki yönlü QR |
+| Mobil | `apps/mobile` | Öğrenci/personel: profil, geçiş geçmişi, parola, kayıp kart, iki yönlü QR |
 | Simülatör | `simulator` | 8 turnike / 16 okuyucu / 5 bariyer, bağlantı kesintisi ve fiziksel manuel kontrol senaryoları |
 
 ### Klasör yapısı kararı

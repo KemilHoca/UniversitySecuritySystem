@@ -14,7 +14,7 @@ ziyaretçiler ve güvenlik görevlisi işlemlerini tek sistemde yöneten demo uy
 | Sunucu mantığı | PostgreSQL fonksiyonları + Supabase Edge Functions (TypeScript/Deno) |
 | Canlı bildirim | Supabase Realtime (Broadcast) |
 | Web | Vite + React + TypeScript + Tailwind CSS |
-| Mobil | React Native + Expo + EAS Build *(Aşama 4)* |
+| Mobil | React Native + Expo (SDK 58, Expo Router) + EAS Build |
 | Donanım | TypeScript simülatörü, donanım ve plaka okuyucu adaptör arayüzleri |
 
 ## Klasör yapısı
@@ -30,7 +30,7 @@ supabase/
   types/database.ts  Supabase'in ürettiği TypeScript tipleri
   seed.sql           Yerel demo verisi
 apps/web/            Güvenlik ve yönetici web paneli
-apps/mobile/         Öğrenci/personel mobil uygulaması (Aşama 4)
+apps/mobile/         Öğrenci/personel mobil uygulaması (Expo)
 simulator/           Turnike/bariyer simülatörü (yerel, 127.0.0.1:5180)
 docs/                Türkçe teknik dokümantasyon
 ```
@@ -56,6 +56,15 @@ npm install
 npm run dev
 ```
 
+Mobil uygulama (yerel; ayrıntılar docs/yayinlama.md):
+
+```powershell
+cd apps/mobile
+npm install
+# apps/mobile/.env.local: EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+npx expo start
+```
+
 Donanım simülatörü (yerel):
 
 ```powershell
@@ -75,6 +84,7 @@ npm start
 - [Erişim kuralları](docs/erisim-kurallari.md)
 - [Donanım simülatörü](docs/donanim-simulatoru.md)
 - [Test planı ve sonuçları](docs/test-plani.md)
+- [Yayınlama, EAS Build](docs/yayinlama.md)
 - [Demo hesapları](docs/demo-hesaplari.md)
 
 ## Gizli bilgiler
