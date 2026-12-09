@@ -1,0 +1,39 @@
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+dist/
+build/
+.expo/
+web-build/
+*.tsbuildinfo
+
+# Ortam değişkenleri ve gizli bilgiler (asla commit edilmez)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.p12
+*.p8
+*.jks
+*.keystore
+*.mobileprovision
+credentials.json
+
+# Supabase yerel durum
+supabase/.temp/
+supabase/.branches/
+supabase/signing_keys.json
+
+# Simülatör yerel çevrimdışı kuyruğu
+simulator/.veri/
+
+# Editör / işletim sistemi
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+npm-debug.log*

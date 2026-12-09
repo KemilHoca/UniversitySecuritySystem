@@ -1,0 +1,60 @@
+# UniversitySecuritySystem — Üniversite Güvenlik ve Geçiş Kontrol Sistemi
+
+> ⚠️ **Yalnızca demo/test.** Gerçek kişisel veri girilmez; gerçek güvenlik operasyonunda kullanılmaz.
+
+Kampüsteki yaya turnikeleri (8 turnike / 16 okuyucu), araç bariyerleri (5), RFID/NFC kartlar, mobil QR geçişleri,
+ziyaretçiler ve güvenlik görevlisi işlemlerini tek sistemde yöneten demo uygulama.
+
+## Teknoloji yığını
+
+| Katman | Teknoloji |
+|---|---|
+| Veritabanı | Supabase PostgreSQL 17 (tablo/sütun isimleri Türkçe) |
+| Kimlik doğrulama | Supabase Auth (e-posta/parola, yönetici için TOTP MFA) |
+| Sunucu mantığı | PostgreSQL fonksiyonları + Supabase Edge Functions (TypeScript/Deno) |
+| Canlı bildirim | Supabase Realtime (Broadcast) |
+| Web | Vite + React + TypeScript + Tailwind CSS *(Aşama 2)* |
+| Mobil | React Native + Expo + EAS Build *(Aşama 4)* |
+| Donanım | TypeScript simülatörü, donanım adaptör arayüzü *(Aşama 3)* |
+
+## Klasör yapısı
+
+Ayrı klasörler, ortak araç zinciri olmadan (monorepo aracı yok). Expo'nun bağımlılık çözümü workspace kurulumlarında sorun
+çıkarabildiği için her uygulama kendi `package.json` dosyasına sahip olacak; ortak tek şey Supabase'in ürettiği tipler.
+
+```
+supabase/
+  migrations/        SQL migration'ları (sıralı)
+  tests/database/    pgTAP veritabanı testleri
+  functions/         Edge Functions
+  types/database.ts  Supabase'in ürettiği TypeScript tipleri
+  seed.sql           Yerel demo verisi
+apps/web/            Güvenlik ve yönetici web paneli   (Aşama 2)
+apps/mobile/         Öğrenci/personel mobil uygulaması (Aşama 4)
+simulator/           Turnike/bariyer simülatörü         (Aşama 3)
+docs/                Türkçe teknik dokümantasyon
+```
+
+## Yerel geliştirme
+
+Gereksinimler: Node.js 20+, Docker Desktop.
+
+```powershell
+npx supabase start          # yerel Supabase (ilk çalıştırmada imajlar iner)
+npx supabase db reset       # migration'ları ve seed'i baştan uygular
+npx supabase test db        # veritabanı testleri
+npx supabase gen types typescript --local --schema public > supabase/types/database.ts
+```
+
+## Dokümantasyon
+
+- [Mimari](docs/mimari.md) *(Aşama 2'de tamamlanacak)*
+- [Veritabanı](docs/veritabani.md) · [ER diyagramı](docs/er-diyagrami.mmd)
+- [Güvenlik ve RLS](docs/guvenlik-ve-rls.md)
+- [Erişim kuralları](docs/erisim-kurallari.md)
+- [Test planı ve sonuçları](docs/test-plani.md)
+- [Demo hesapları](docs/demo-hesaplari.md)
+
+## Gizli bilgiler
+
+`.env` dosyaları commit edilmez (bkz. `.env.example`). `service_role`/secret anahtarı hiçbir istemciye konulmaz.

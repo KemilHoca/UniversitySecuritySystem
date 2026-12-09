@@ -1,0 +1,157 @@
+erDiagram
+  %% UniversitySecuritySystem — PostgreSQL ER diyagramı (Türkçe ASCII isimler)
+  %% Ayrıntılı açıklama: docs/veritabani.md
+
+  kullanicilar ||--o| ogrenciler : "1:1 (tur=ogrenci)"
+  kullanicilar ||--o| personeller : "1:1 (tur=personel)"
+  kullanicilar ||--o| guvenlikler : "1:1 (tur=guvenlik)"
+  kullanicilar ||--o| yoneticiler : "1:1 (tur=yonetici)"
+  kullanicilar ||--o{ kartlar : "sahibi (en fazla 1 aktif)"
+  kullanicilar ||--o| araclar : "en fazla 1 kalici plaka"
+  araclar ||--o{ arac_izinleri : "zaman aralikli izin"
+  kullanicilar ||--o{ kayip_kart_bildirimleri : bildirir
+  kartlar ||--o{ kayip_kart_bildirimleri : ilgili
+
+  turnikeler ||--|{ kart_okuyuculari : "2 okuyucu (dis=giris, ic=cikis)"
+  guvenlik_terminalleri ||--o{ terminal_kapi_yetkileri : kapsam
+  turnikeler ||--o| terminal_kapi_yetkileri : "tek terminal"
+  arac_bariyerleri ||--o| terminal_kapi_yetkileri : "tek terminal"
+  guvenlik_terminalleri ||--o{ terminal_cihazlari : "eslestirilmis PC"
+  terminal_cihazlari ||--o{ panel_oturumlari : "guvenlik oturumu"
+  kullanicilar ||--o{ panel_oturumlari : acar
+
+  ziyaretciler ||--o{ ziyaretler : "her gelis ayri"
+  ziyaretci_kartlari ||--o{ ziyaretler : "gecici kart"
+  guvenlikler ||--o{ ziyaretler : "giris/cikis yapan"
+
+  demo_donemleri ||--o{ erisim_kayitlari : donem
+  turnikeler ||--o{ erisim_kayitlari : nokta
+  kart_okuyuculari ||--o{ erisim_kayitlari : okuyucu
+  arac_bariyerleri ||--o{ erisim_kayitlari : nokta
+  kullanicilar ||--o{ erisim_kayitlari : "gecen (null=bilinmiyor)"
+  kartlar ||--o{ erisim_kayitlari : "kart (null=bilinmeyen UID)"
+  ziyaretci_kartlari ||--o{ erisim_kayitlari : kart
+  ziyaretler ||--o{ erisim_kayitlari : ziyaret
+  araclar ||--o{ erisim_kayitlari : arac
+  guvenlikler ||--o{ erisim_kayitlari : "manuel islem"
+  guvenlik_terminalleri ||--o{ erisim_kayitlari : terminal
+  erisim_kayitlari ||--o| plaka_okuma_kayitlari : "ham plaka okumasi"
+  erisim_kayitlari ||--o| supheli_gecis_uyarilari : tetikler
+  erisim_kayitlari ||--o| kapi_komutlari : "acma komutu"
+  kullanicilar ||--o{ denetim_kayitlari : "islem yapan"
+
+  kullanicilar ||--o{ qr_kodlari : "mobil QR"
+  kart_okuyuculari ||--o{ qr_challengeleri : "challenge QR"
+
+  kullanicilar {
+    uuid kullanici_id PK "auth.users.id"
+    text eposta UK
+    text ad
+    text soyad
+    kullanici_turu kullanici_turu "tek rol"
+    boolean aktif
+    timestamptz pasif_tarihi
+  }
+  ogrenciler {
+    uuid kullanici_id PK,FK
+    kullanici_turu kullanici_turu "CHECK = ogrenci"
+    text ogrenci_no UK
+    text fakulte
+    text bolum
+    smallint sinif
+  }
+  personeller {
+    uuid kullanici_id PK,FK
+    text personel_no UK
+    personel_turu personel_turu
+    text birim_adi
+  }
+  guvenlikler {
+    uuid kullanici_id PK,FK
+    text sicil_no UK
+  }
+  yoneticiler {
+    uuid kullanici_id PK,FK
+    text sicil_no UK
+  }
+  kartlar {
+    uuid kart_id PK
+    text kart_uid UK
+    uuid kullanici_id FK
+    kart_durumu durum "partial unique: aktif"
+  }
+  ziyaretci_kartlari {
+    uuid ziyaretci_karti_id PK
+    text kart_uid UK
+    text etiket UK
+  }
+  araclar {
+    uuid arac_id PK
+    uuid kullanici_id FK,UK
+    text plaka UK
+  }
+  arac_izinleri {
+    uuid arac_izni_id PK
+    uuid arac_id FK
+    timestamptz baslangic_zamani
+    timestamptz bitis_zamani "EXCLUDE cakisma"
+  }
+  turnikeler {
+    uuid turnike_id PK
+    text kod UK
+    kampus_girisi kampus_girisi
+    smallint sira_no
+  }
+  kart_okuyuculari {
+    uuid okuyucu_id PK
+    uuid turnike_id FK
+    okuyucu_tarafi taraf
+    gecis_yonu yon
+  }
+  arac_bariyerleri {
+    uuid bariyer_id PK
+    text kod UK
+    kampus_girisi kampus_girisi
+    bariyer_islevi islev "bilinmiyor olabilir"
+  }
+  guvenlik_terminalleri {
+    uuid terminal_id PK
+    text kod UK "KUZEY_TERMINAL / GUNEY_TERMINAL"
+    kampus_girisi kampus_girisi UK
+  }
+  ziyaretciler {
+    uuid ziyaretci_id PK
+    text ad
+    text soyad
+    text telefon "yalniz yonetici"
+    text tc_kimlik_no "yalniz yonetici"
+  }
+  ziyaretler {
+    uuid ziyaret_id PK
+    uuid ziyaretci_id FK
+    gelis_nedeni gelis_nedeni
+    text neden_detayi "zorunlu"
+    timestamptz giris_zamani
+    timestamptz cikis_zamani "null = acik oturum"
+  }
+  erisim_kayitlari {
+    uuid erisim_kaydi_id PK
+    uuid olay_kimligi UK "idempotentlik"
+    bigint sira_no UK
+    timestamptz olay_zamani
+    gecis_turu gecis_turu
+    gecis_yonu yon
+    erisim_sonucu sonuc
+    ret_nedeni ret_nedeni
+    erisim_kaynagi kaynak
+    text kart_uid_snapshot
+    text plaka_snapshot
+    text kayit_ozeti "hash zinciri"
+  }
+  denetim_kayitlari {
+    uuid denetim_kaydi_id PK
+    bigint sira_no UK
+    text islem_turu
+    jsonb ayrintilar
+    text kayit_ozeti "hash zinciri"
+  }
