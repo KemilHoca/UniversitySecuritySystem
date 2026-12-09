@@ -21,6 +21,8 @@ Kontrol (gizli değer gerektirmez): `GET https://<ref>.supabase.co/auth/v1/setti
 
 ## 2. Web paneli (Vercel, `*.vercel.app`)
 
+**Canlı adres:** https://kampus-guvenlik-demo.vercel.app (Vercel Hobby, GitHub `main` dalına her push otomatik yayınlanır; Root Directory `apps/web`).
+
 Yapılandırma: [`apps/web/vercel.json`](../apps/web/vercel.json) — Vite derlemesi, tek sayfa uygulama yönlendirmesi ve güvenlik başlıkları:
 `Content-Security-Policy` (betik yalnızca kendi alan adından; ağ bağlantısı yalnızca `*.supabase.co`; çerçeve içine alınamaz), `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `Permissions-Policy` (kamera/mikrofon/konum kapalı), HSTS, `X-Robots-Tag: noindex`.
 Aynı başlıklar `vite preview` ile yerelde de uygulanır (tek kaynak `vercel.json`).

@@ -78,7 +78,7 @@ npm start
 
 ## Bulut demo (canlı)
 
-- Web paneli: Vercel `*.vercel.app` (kurulum ve yayından önce yapılacaklar: [docs/yayinlama.md §2](docs/yayinlama.md)). Üretim derlemesini aynı güvenlik başlıklarıyla bulut projesine karşı yerelde denemek için: `npm --prefix apps/web run onizleme:bulut`.
+- Web paneli: **https://kampus-guvenlik-demo.vercel.app** (Vercel) (kurulum ve yayından önce yapılacaklar: [docs/yayinlama.md §2](docs/yayinlama.md)). Üretim derlemesini aynı güvenlik başlıklarıyla bulut projesine karşı yerelde denemek için: `npm --prefix apps/web run onizleme:bulut`.
 - Simülatörü bulut projesine bağlamak: `npm --prefix simulator run kurulum:bulut -- --onay` → `npm --prefix simulator run start:bulut`.
 - Bulut uçtan uca kontrolü (simülatör bulut modunda çalışırken): `node supabase/tests/functions/bulut-kontrolu.mjs`.
 

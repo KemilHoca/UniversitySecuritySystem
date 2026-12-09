@@ -40,6 +40,8 @@ node supabase/tests/functions/bulut-kontrolu.mjs
 | 2026-12-10 | pgTAP, bulut demo projesi (iki yeni migration uygulandıktan sonra) | **137 / 137 geçti** |
 | 2026-12-10 | Bulut uçtan uca kontrolü (`bulut-kontrolu.mjs`): bulut simülatörü + bulut Auth/RLS/Edge | **31 / 31 geçti** |
 | 2026-12-10 | Bulut bütünlüğü: erişim ve denetim hash zincirleri; şüpheli geçiş uyarısı oluşumu | zincir sorunu 0 / 0; uyarı oluştu |
+| 2026-12-10 | Canlı site https://kampus-guvenlik-demo.vercel.app: SPA yönlendirmeleri (5 yol → 200), güvenlik başlıkları (CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS, noindex), varlık önbelleği (immutable), JS paketinde gizli anahtar taraması, tarayıcıda yükleme | hepsi beklendiği gibi; pakette yalnızca yayınlanabilir anahtar var, gizli anahtar yok; konsol hatası yok |
+| 2026-12-10 | Bulut Auth: açık kayıt kapalı (`disable_signup: true`), yönetici TOTP kayıtlı | doğrulandı |
 | 2026-12-10 | Üretim web derlemesi (`onizleme:bulut`) bulut projesine karşı, Vercel güvenlik başlıklarıyla | sayfa yüklendi, konsol hatası / CSP ihlali yok; başlıklar `curl` ile doğrulandı |
 
 ## Senaryo durumu (belge §22)
