@@ -33,7 +33,7 @@ flowchart LR
 | Edge Functions | `supabase/functions` | `service_role` gerektiren işler: panel oturumu açılışı (terminal imzası / MFA kontrolü), terminal eşleştirme, parola değişimi, Auth hesabı oluşturma ve içe aktarma, donanım denetleyicisi geçidi |
 | Web | `apps/web` | Güvenlik paneli (kulübe bilgisayarı) ve yönetici paneli |
 | Mobil | `apps/mobile` *(Aşama 4)* | Öğrenci/personel: profil, geçiş geçmişi, parola, kayıp kart, iki yönlü QR |
-| Simülatör | `simulator` *(Aşama 3)* | 8 turnike / 16 okuyucu / 5 bariyer, bağlantı kesintisi ve fiziksel manuel kontrol senaryoları |
+| Simülatör | `simulator` | 8 turnike / 16 okuyucu / 5 bariyer, bağlantı kesintisi ve fiziksel manuel kontrol senaryoları |
 
 ### Klasör yapısı kararı
 Tek depo, ayrı klasörler; monorepo aracı (workspaces/turborepo) **kullanılmadı**. Gerekçe: Expo/Metro'nun workspace bağımlılık çözümü ek yapılandırma ister ve bu projede uygulamalar arasında paylaşılan kod yok denecek kadar az. Ortak tek parça, Supabase CLI'ın ürettiği `supabase/types/database.ts` tip dosyasıdır; web onu yalnızca **tip** olarak içe aktarır (paketlenmez).
@@ -73,7 +73,7 @@ Yönetici paneli → `kullanici-yonet` (yönetici + MFA + panel oturumu kontrol�
 - Sunucuya ulaşamayan denetleyici kart/QR doğrulamasını **durdurur**; hiçbir isteği otomatik onaylamaz.
 - Kulübedeki manuel açma, buluttan bağımsız **yerel/kablolu** bir donanım kontrolüyle yapılabilmelidir. Bu bir donanım gereksinimidir; kablolama ve elektrik tasarımı bu yazılımın kapsamı dışındadır. Web panelindeki "Manuel aç" düğmesi bulut bağlantısı gerektirir; acil durumda tek yol bu düğme **olmamalıdır**.
 - Acil çıkış her koşulda yazılımdan bağımsızdır.
-- Denetleyici yerel kayıt tutabiliyorsa, bağlantı gelince olayları benzersiz `olay_kimligi` ve gerçek `olay_zamani` ile `cevrimdisi_aktar` üzerinden gönderir; tekrar aktarım idempotenttir, eski kayıt ezilmez. Simülatör bu akışı Aşama 3'te gösterecektir.
+- Denetleyici yerel kayıt tutabiliyorsa, bağlantı gelince olayları benzersiz `olay_kimligi` ve gerçek `olay_zamani` ile `cevrimdisi_aktar` üzerinden gönderir; tekrar aktarım idempotenttir, eski kayıt ezilmez. Simülatör bu akışı gösterir (bkz. [donanim-simulatoru.md](donanim-simulatoru.md)).
 
 ## 5. Zaman
 

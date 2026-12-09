@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kapı Simülatörü — Kampüs Güvenlik (Demo)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="demo">DEMO / TEST — Gerçek donanım bağlı değildir. Bu simülatör yalnızca yerel bilgisayarda çalışır.</div>
+  <header>
+    <h1>Kapı Denetleyicisi Simülatörü</h1>
+    <p id="merkez" class="muted"></p>
+  </header>
+
+  <datalist id="kartlar">
+    <option value="B0000004">Ayşe Demir (öğrenci, aktif)</option>
+    <option value="B0000015">Mehmet Kaya (öğrenci, yeni kart)</option>
+    <option value="B0000005">Mehmet Kaya — KAYIP kart</option>
+    <option value="B0000006">Can Öztürk — pasif kullanıcı</option>
+    <option value="C0000007">Elif Şahin (akademik)</option>
+    <option value="C0000008">Murat Yıldız (idari)</option>
+    <option value="C0000009">Hatice Çelik (hizmet)</option>
+    <option value="E0000101">Ziyaretçi kartı ZK-K-01</option>
+    <option value="E0000201">Ziyaretçi kartı ZK-G-01</option>
+    <option value="FFFF0001">Tanınmayan kart</option>
+  </datalist>
+  <datalist id="plakalar">
+    <option value="35ABC123">Elif Şahin — geçerli izin</option>
+    <option value="35DEF456">Murat Yıldız — izin süresi dolmuş</option>
+    <option value="34XYZ999">Kayıtsız plaka</option>
+  </datalist>
+
+  <main id="denetleyiciler"></main>
+
+  <section class="kutu">
+    <h2>Olay günlüğü (simülatör)</h2>
+    <p class="muted">Merkezde oluşan kayıtlar güvenlik ve yönetici panelindeki "Erişim kayıtları" ekranında görünür.</p>
+    <ol id="log"></ol>
+  </section>
+
+  <dialog id="qrDialog">
+    <h2 id="qrBaslik">Challenge QR</h2>
+    <p class="muted">Mobil uygulamada "Turnike QR'sini tara" ile okutun. Tek kullanımlıktır ve kısa sürede geçersiz olur.</p>
+    <img id="qrResim" alt="Challenge QR kodu" width="220" height="220" />
+    <p><code id="qrIcerik"></code></p>
+    <p id="qrSure" class="muted"></p>
+    <button id="qrKapat">Kapat</button>
+  </dialog>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

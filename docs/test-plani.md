@@ -23,7 +23,9 @@ node supabase/tests/functions/duman-testi.mjs
 |---|---|---|
 | 2026-12-09 | Yerel Supabase (PostgreSQL 17, Docker), sıfırdan `db reset` sonrası | **129 / 129 geçti** |
 | 2026-12-09 | Bulut demo projesi (`dvhvgyjzkykareoqdsnh`, eu-west-1) — transaction geri alındı, veri değişmedi | **129 / 129 geçti** |
-| 2026-12-09 | Edge Function duman testi, yerel yığın | **41 / 41 geçti** |
+| 2026-12-09 | Edge Function duman testi, yerel yığın (Aşama 3 sonrası) | **42 / 42 geçti** (art arda iki çalıştırma) |
+| 2026-12-09 | Simülatör uçtan uca senaryoları (`simulator`: `npm run senaryolar`), yerel yığın | **32 / 32 geçti** |
+| 2026-12-09 | pgTAP, simülatör çalışırken art arda 8 çalıştırma (kilit çakışması düzeltmesi sonrası) | **8 / 8 çalıştırma geçti** |
 | 2026-12-09 | Web paneli, yerel yığın, tarayıcıda elle (bkz. §Web) | Aşağıdaki listede |
 | 2026-12-09 | Bulutta dağıtılan fonksiyonlar: oturumsuz/yanlış kod/anahtarsız istek reddi (curl) | 401 / 400 / 401 — beklendiği gibi |
 
@@ -45,13 +47,13 @@ node supabase/tests/functions/duman-testi.mjs
 | 12 | Güvenlik yalnızca bugünü, yönetici tümünü görür | DB | ✅ geçti |
 | 13 | Erişim/denetim kayıtları değiştirilemez (+ hash zinciri tespiti) | DB | ✅ geçti |
 | 14 | Dışa aktarmada kişisel veri yok + denetim kaydı | DB + Web | ✅ geçti · Excel dışa aktarma tarayıcıda çalıştı (31 kayıt) ve denetim kaydı oluştu |
-| 15 | 20 sn'de 3 ret → uyarı | DB | ✅ geçti · iki terminalde Realtime görünümü: bekliyor |
+| 15 | 20 sn'de 3 ret → uyarı | DB + Simülatör + Web | ✅ geçti (Güney terminalinde Kuzey olayı için görsel uyarı tarayıcıda doğrulandı) |
 | 16 | Uyarı 10 sn'de kapanır, ses susturulur | Web | ✅ uyarı Güney terminaline geldi ve 10 sn içinde kapandı (tarayıcı); ses susturma düğmesi mevcut, sesin kendisi otomatik test edilmedi |
 | 17 | Kuzey/Güney terminal kapsamı | DB + Edge + Web | ✅ geçti (Güney terminalinde yalnız Güney kapılarında "Manuel aç"; G-B2 açıldı) |
 | 18 | İki terminal tüm kapıları ve günlük logları görür | DB | ✅ geçti |
 | 19 | Yönetici kapı açamaz | DB | ✅ geçti |
-| 20 | Bağlantı kesintisinde otomatik doğrulama durur | Simülatör | ⏳ bekliyor (sunucu tarafı idempotent aktarım ✅) |
-| 21 | QR süre aşımı ve replay reddi (iki yön) | DB | ✅ geçti · mobil/simülatör uçtan uca: bekliyor |
+| 20 | Bağlantı kesintisinde otomatik doğrulama durur | Simülatör | ✅ geçti: kart ve QR "doğrulanamadı", kapı açılmaz; fiziksel düğme açar; kuyruk bağlantı gelince aktarılır; tekrar aktarım idempotent; gerçek olay zamanı korunur (otomatik senaryo + simülatör arayüzünde elle) |
+| 21 | QR süre aşımı ve replay reddi (iki yön) | DB + Simülatör | ✅ geçti (simülatör okuyucusu + oturum açmış öğrenci API çağrısıyla iki yön) · mobil uygulama: bekliyor |
 | 22 | 5 dk hareketsizlikte oturum sonu | DB | ✅ geçti · arayüz zamanlayıcısı yazıldı, 5 dk bekleyen tarayıcı testi yapılmadı |
 | 23 | Yönetici MFA olmadan işlem yapamaz | DB + Edge + Web | ✅ geçti (aal1 reddi, TOTP kaydı ve doğrulaması tarayıcıda) |
 | 24 | Kullanıcı kendi parolasını değiştirir | Edge | ✅ geçti (hatalı mevcut parola, zayıf parola, değişim, yeni parolayla giriş) · mobil: bekliyor |
@@ -69,6 +71,12 @@ Ek doğrulanan kurallar: tek rol (bileşik FK + ertelenmiş kısıt), kullanıc�
 - Şüpheli geçiş: Kuzey'de 3 başarısız deneme → Güney terminalinde görsel uyarı, 10 sn'de kapandı.
 - Manuel açma (neden + detay), ziyaretçi girişi (neden zorunlu), günlük kayıtlar.
 - Yönetici: kullanıcı listesi/detayı, ayarlar, ziyaretçiler (telefon görünür), denetim kayıtları, Excel dışa aktarma.
+
+## Aşama 3'te testlerin yakaladığı hatalar (düzeltildi)
+
+- **Şüpheli geçiş yinelenen uyarı kontrolü** zaman penceresinin üst sınırını kontrol etmiyordu; daha sonraki bir uyarı, geçmiş zamanlı (çevrimdışı aktarılan) olayların uyarısını engelleyebiliyordu. → `20261209130200_uyari_pencere_duzeltmesi.sql`
+- **Kilit çakışması (deadlock):** denetleyici sinyali girişteki tüm kapı satırlarını her 5 sn'de güncelliyordu; demo sıfırlama ile karşılıklı kilitlenebiliyordu. → sinyal artık kilitli satırı atlar ve yalnızca gerektiğinde yazar (`20261209130400_sinyal_kilit_duzeltmesi.sql`).
+- Testler artık demo yöneticinin MFA kaydına dokunmaz (ayrı yerel test yöneticisi) ve simülatörün denetleyici anahtarını döndürmez.
 
 ## Bilinen sınırlar
 

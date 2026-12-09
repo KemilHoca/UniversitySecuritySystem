@@ -4,7 +4,8 @@
 // Not: Test, yerel veritabanında kayıt üretir (ör. denetim kaydı, kullanıcı).
 // Temiz başlangıç için: npx supabase db reset
 import { execSync } from "node:child_process";
-import { createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { testAdminTokens } from "./test-yonetici.mjs";
 
 const env = Object.fromEntries(
   execSync("npx -y supabase@latest status -o env", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
@@ -51,33 +52,8 @@ const fn = (name, token, body, headers) => call(`/functions/v1/${name}`, { token
 const rpc = (name, token, body) => call(`/rest/v1/rpc/${name}`, { token, body });
 const claims = (jwt) => JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString());
 
-// RFC 6238 TOTP
-function base32Decode(s) {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  let bits = "";
-  for (const c of s.replace(/=+$/, "").toUpperCase()) bits += alphabet.indexOf(c).toString(2).padStart(5, "0");
-  return Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
-}
-function totp(secret) {
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-  const h = createHmac("sha1", base32Decode(secret)).update(counter).digest();
-  const o = h[h.length - 1] & 0xf;
-  return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, "0");
-}
-
-async function adminAal2() {
-  const token = await login("yonetici@demo-kampus.test");
-  const list = await fetch(`${API}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${token}` } }).then((r) => r.json());
-  for (const f of list.factors ?? []) {
-    await fetch(`${API}/auth/v1/factors/${f.id}`, { method: "DELETE", headers: { apikey: KEY, Authorization: `Bearer ${token}` } });
-  }
-  const enroll = await call("/auth/v1/factors", { token, body: { factor_type: "totp", friendly_name: `test-${Date.now()}` } });
-  const factorId = enroll.data.id;
-  const challenge = await call(`/auth/v1/factors/${factorId}/challenge`, { token });
-  const verify = await call(`/auth/v1/factors/${factorId}/verify`, { token, body: { challenge_id: challenge.data.id, code: totp(enroll.data.totp.secret) } });
-  return { aal1: token, aal2: verify.data.access_token };
-}
+// Yönetici adımları ayrı bir yerel test yöneticisiyle yapılır; demo yöneticinin MFA kaydına dokunulmaz.
+const adminAal2 = () => testAdminTokens(env, PASSWORD);
 
 console.log("\n1) Rol ve panel erişimi");
 const student = await login("ogrenci1@demo-kampus.test");
@@ -89,6 +65,10 @@ check(r.status === 403, "Güvenlik görevlisi terminal imzası olmadan (kişisel
 r = await fn("panel-oturumu", undefined, {});
 check(r.status === 401, "Oturumsuz istek reddedilir", r);
 
+// Önceki çalıştırmalardan kalan hatalı parola denemeleri (15 dk kilit) yalnızca yerelde temizlenir.
+await fetch(`${API}/rest/v1/parola_denemeleri?kullanici_id=eq.d0000000-0000-4000-8000-000000000004`, {
+  method: "DELETE", headers: { apikey: env.SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SERVICE_ROLE_KEY}` },
+});
 console.log("\n2) Parolamı Değiştir");
 r = await fn("parola-degistir", student, { mevcut_parola: "Yanlis.Parola1", yeni_parola: "Yeni.Parola2026" });
 check(r.status === 400 && /hatalı/i.test(r.data?.hata), "Hatalı mevcut parola reddedilir", r);
@@ -185,9 +165,22 @@ check(r.status === 200 && r.data.gecici_parola === null, "Yönetici tek güvenli
 
 console.log("\n6) Cihaz geçidi (denetleyici)");
 const controllers = await fetch(`${API}/rest/v1/donanim_denetleyicileri?select=denetleyici_id,kod`, { headers: { apikey: KEY, Authorization: `Bearer ${aal2}` } }).then((x) => x.json());
-r = await rpc("denetleyici_anahtari_olustur", aal2, { p_denetleyici_id: controllers.find((c) => c.kod === "KUZEY_DENETLEYICI").denetleyici_id });
-const controllerKey = r.data;
-check(typeof controllerKey === "string" && controllerKey.startsWith("uss_dk_"), "Yönetici denetleyici anahtarı üretir");
+// Simülatör kuruluysa onun anahtarı kullanılır (anahtar döndürülmez, simülatör bozulmaz);
+// değilse yönetici RPC'si ile yeni anahtar üretilir.
+let controllerKey = "";
+try {
+  const simEnv = (await import("node:fs")).readFileSync(new URL("../../../simulator/.env", import.meta.url), "utf8");
+  controllerKey = /^KUZEY_DENETLEYICI_ANAHTARI=(.+)$/m.exec(simEnv)?.[1]?.trim() ?? "";
+} catch { /* simülatör kurulmamış */ }
+r = await rpc("denetleyici_anahtari_olustur", guardFresh, { p_denetleyici_id: controllers.find((c) => c.kod === "KUZEY_DENETLEYICI")?.denetleyici_id ?? null });
+check(r.status === 403, "Güvenlik görevlisi denetleyici anahtarı üretemez", r);
+if (!controllerKey) {
+  r = await rpc("denetleyici_anahtari_olustur", aal2, { p_denetleyici_id: controllers.find((c) => c.kod === "KUZEY_DENETLEYICI").denetleyici_id });
+  controllerKey = r.data;
+  check(typeof controllerKey === "string" && controllerKey.startsWith("uss_dk_"), "Yönetici denetleyici anahtarı üretir");
+} else {
+  check(controllerKey.startsWith("uss_dk_"), "Simülatörün denetleyici anahtarı kullanılıyor (döndürülmedi)");
+}
 const dev = (body, key = controllerKey) => fn("cihaz-gecidi", undefined, body, { "x-controller-code": "KUZEY_DENETLEYICI", "x-controller-key": key });
 r = await dev({ islem: "sinyal" }, "uss_dk_yanlis");
 check(r.status === 401, "Yanlış denetleyici anahtarı reddedilir", r);
@@ -201,7 +194,11 @@ check(r.data?.tekrar === true, "Aynı olay kimliği idempotenttir", r);
 r = await dev({ islem: "kart", olay_kimligi: randomUUID(), okuyucu_kodu: "G-T1-DIS", kart_uid: "B0000004" });
 check(r.status === 403, "Kuzey denetleyicisi Güney okuyucusu adına olay gönderemez", r);
 r = await dev({ islem: "komutlar" });
-check(r.status === 200 && r.data.komutlar.some((k) => k.kapi_kodu === "K-T1"), "Denetleyici terminalden gelen açma komutunu alır", r.data);
+// Simülatör çalışıyorsa komutu ondan önce almış olabilir: o durumda komut "iletildi/tamamlandi" olmalı.
+const delivered = r.data?.komutlar?.some((k) => k.kapi_kodu === "K-T1") || (await fetch(`${API}/rest/v1/kapi_komutlari?select=durum,turnikeler(kod)&order=olusturma_zamani.desc&limit=5`, {
+  headers: { apikey: KEY, Authorization: `Bearer ${aal2}` },
+}).then((x) => x.json())).some((k) => k.turnikeler?.kod === "K-T1" && ["iletildi", "tamamlandi"].includes(k.durum));
+check(r.status === 200 && delivered, "Terminalden gelen açma komutu denetleyiciye iletilir", r.data);
 
 console.log(`\nSonuç: ${passed} geçti, ${failed} başarısız`);
 process.exit(failed ? 1 : 0);

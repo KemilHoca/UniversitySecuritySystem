@@ -15,7 +15,7 @@ ziyaretçiler ve güvenlik görevlisi işlemlerini tek sistemde yöneten demo uy
 | Canlı bildirim | Supabase Realtime (Broadcast) |
 | Web | Vite + React + TypeScript + Tailwind CSS |
 | Mobil | React Native + Expo + EAS Build *(Aşama 4)* |
-| Donanım | TypeScript simülatörü, donanım adaptör arayüzü *(Aşama 3)* |
+| Donanım | TypeScript simülatörü, donanım ve plaka okuyucu adaptör arayüzleri |
 
 ## Klasör yapısı
 
@@ -31,7 +31,7 @@ supabase/
   seed.sql           Yerel demo verisi
 apps/web/            Güvenlik ve yönetici web paneli
 apps/mobile/         Öğrenci/personel mobil uygulaması (Aşama 4)
-simulator/           Turnike/bariyer simülatörü         (Aşama 3)
+simulator/           Turnike/bariyer simülatörü (yerel, 127.0.0.1:5180)
 docs/                Türkçe teknik dokümantasyon
 ```
 
@@ -56,6 +56,15 @@ npm install
 npm run dev
 ```
 
+Donanım simülatörü (yerel):
+
+```powershell
+cd simulator
+npm install
+npm run kurulum:yerel
+npm start
+```
+
 İlk kurulumda kulübe bilgisayarı için: yönetici panelinde *Terminaller* → *Eşleştirme kodu üret*, ardından kulübe bilgisayarında `/terminal-eslestir`.
 
 ## Dokümantasyon
@@ -64,6 +73,7 @@ npm run dev
 - [Veritabanı](docs/veritabani.md) · [ER diyagramı](docs/er-diyagrami.mmd)
 - [Güvenlik ve RLS](docs/guvenlik-ve-rls.md)
 - [Erişim kuralları](docs/erisim-kurallari.md)
+- [Donanım simülatörü](docs/donanim-simulatoru.md)
 - [Test planı ve sonuçları](docs/test-plani.md)
 - [Demo hesapları](docs/demo-hesaplari.md)
 

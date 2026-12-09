@@ -1,0 +1,26 @@
+{
+  "$aciklama": "Simülatörün temsil ettiği fiziksel envanter. Veritabanındaki envanterle (supabase/migrations/...envanter_verileri.sql ve ...bariyer_yonleri.sql) aynı olmalıdır.",
+  "denetleyiciler": [
+    {
+      "kod": "KUZEY_DENETLEYICI",
+      "kampusGirisi": "kuzey",
+      "anahtarDegiskeni": "KUZEY_DENETLEYICI_ANAHTARI",
+      "turnikeler": ["K-T1", "K-T2", "K-T3", "K-T4"],
+      "bariyerler": [
+        { "kod": "K-B1", "yon": "giris" },
+        { "kod": "K-B2", "yon": "cikis" },
+        { "kod": "K-B3", "yon": "giris" }
+      ]
+    },
+    {
+      "kod": "GUNEY_DENETLEYICI",
+      "kampusGirisi": "guney",
+      "anahtarDegiskeni": "GUNEY_DENETLEYICI_ANAHTARI",
+      "turnikeler": ["G-T1", "G-T2", "G-T3", "G-T4"],
+      "bariyerler": [
+        { "kod": "G-B1", "yon": "giris" },
+        { "kod": "G-B2", "yon": "cikis" }
+      ]
+    }
+  ]
+}

@@ -34,6 +34,13 @@
 | 11 | `..101000_rls_ve_yetkiler.sql` | RLS, tablo ve fonksiyon yetkileri, Realtime yayın ve kanal politikası |
 | 12 | `..101100_demo_verileri.sql` | Demo veri yükleme ve demo sıfırlama |
 | 13 | `..110000_bariyer_yonleri.sql` | Bariyer yön ataması, ters yön engeli, sıfırlamanın atamayı geri yüklemesi |
+| 14 | `..120000_kullanici_yonetimi.sql` | Kullanıcı oluşturma/düzenleme, içe aktarma denetimi, parola doğrulama ve deneme sınırı (`parola_denemeleri`) |
+| 15 | `..120100_uyari_kisi_adi.sql` | Şüpheli geçiş yayınına kişi adı |
+| 16 | `..130000_denetleyici_kurulum.sql` | Denetleyici anahtarı için yalnızca sunucu (yerel kurulum) fonksiyonu |
+| 17 | `..130100_fiziksel_olay_bayragi.sql` | Fiziksel düğme olaylarında `cevrimdisi` bayrağı olaydan gelir |
+| 18 | `..130200_uyari_pencere_duzeltmesi.sql` | Düzeltme: yinelenen uyarı kontrolünde pencere üst sınırı |
+| 19 | `..130300_sifirlama_kilit_azaltma.sql` | Sıfırlama yalnızca değişen satırları günceller |
+| 20 | `..130400_sinyal_kilit_duzeltmesi.sql` | Düzeltme: sinyal kilitli satırı beklemez (deadlock önleme) |
 
 **Geri alma / onarım yaklaşımı:** Migration'lar ileri yönlüdür (Supabase CLI standardı). Uygulanmış bir migration düzenlenmez; düzeltme yeni bir migration ile yapılır. Demo ortamında şemanın tamamen yeniden kurulması gerekirse `supabase db reset` (yerel) veya — yalnızca demo projesinde, açık onayla — uzak şemanın temizlenip migration'ların yeniden uygulanması yoluna gidilir. Değiştirilemez kayıt tabloları bilinçli olarak `TRUNCATE`'e de kapalıdır; tam şema sıfırlaması bu nedenle tablo düzeyinde değil şema düzeyinde yapılır.
 
