@@ -127,6 +127,16 @@ select ok(exists (select 1 from public.plaka_okuma_kayitlari p join public.erisi
   'Araç geçişi ortak erisim_kayitlari kaydına bağlı plaka okuma kaydı üretir');
 select is((public.kart_okutma_degerlendir('e0000000-0000-4000-8000-000000000009', 'kuzey', 'K-T1-DIS', 'B0000004', (select gecmis_gun + interval '12 hours' from t_ids))).sonuc,
   'izin'::public.erisim_sonucu, 'Anti-passback yok: aynı kart farklı zamanda tekrar giriş yapabilir');
+-- Araç bariyeri yönleri (tek yönlü)
+select is((select string_agg(kod || '=' || islev, ',' order by kod) from public.arac_bariyerleri),
+  'G-B1=giris,G-B2=cikis,K-B1=giris,K-B2=cikis,K-B3=giris', 'Bariyerler tek yönlü atanmıştır; her girişte giriş ve çıkış bariyeri var');
+select throws_ok($$ select public.plaka_degerlendir_ic(gen_random_uuid(), md5('bariyer:K-B2')::uuid, '35ABC123', 'giris', 'manuel', null, null, now(), null, null) $$,
+  '22023', null, 'Çıkış bariyerinden giriş kaydı oluşturulamaz');
+select throws_ok($$ select public.plaka_degerlendir_ic(gen_random_uuid(), md5('bariyer:G-B1')::uuid, '35ABC123', 'cikis', 'manuel', null, null, now(), null, null) $$,
+  '22023', null, 'Giriş bariyerinden çıkış kaydı oluşturulamaz');
+select is((public.plaka_degerlendir_ic(gen_random_uuid(), md5('bariyer:G-B2')::uuid, '35ABC123', 'cikis', 'manuel', null, null,
+           (select gecmis_gun + interval '23 hours 30 minutes' from t_ids), null, null)).sonuc,
+  'izin'::public.erisim_sonucu, 'Çıkış bariyerinden kapalı saatte araç çıkışı serbesttir');
 select throws_ok($$ select public.kart_okutma_degerlendir(gen_random_uuid(), 'kuzey', 'G-T1-DIS', 'B0000004', now()) $$,
   '42501', null, 'Kuzey denetleyicisi Güney okuyucusu adına olay gönderemez');
 
@@ -249,7 +259,7 @@ select pg_temp.giris((select guv2 from t_ids), (select s_guv2 from t_ids));
 set local role authenticated;
 select lives_ok($$ select public.kapi_manuel_ac(md5('turnike:G-T2')::uuid, null, 'cikis') $$, '#17 Güney terminali Güney turnikesini açabilir');
 select throws_ok($$ select public.kapi_manuel_ac(md5('turnike:K-T2')::uuid, null, 'giris') $$, '42501', null, '#17 Güney terminali Kuzey turnikesini açamaz');
-select is((select (public.guvenlik_plaka_kontrol(md5('bariyer:G-B2')::uuid, '35ABC123', 'giris')).ret_nedeni is distinct from 'arac_izni_yok'), true,
+select is((select (public.guvenlik_plaka_kontrol(md5('bariyer:G-B1')::uuid, '35ABC123', 'giris')).ret_nedeni is distinct from 'arac_izni_yok'), true,
   'Güvenlik manuel plaka girişiyle araç kontrolü yapar');
 select is((select count(*)::int from public.denetim_kayitlari), 0, 'Güvenlik denetim kayıtlarını göremez');
 set local role postgres;
@@ -385,6 +395,7 @@ select is((select count(*)::int from public.turnikeler), (select turnike::int fr
 select ok((select aktif from public.kullanicilar where kullanici_id = (select akd1 from t_ids)), '#25 Demo kullanıcıları başlangıç durumuna döner');
 select is((select durum from public.kartlar where kart_uid = 'B0000004'), 'aktif'::public.kart_durumu, '#25 Demo kartları başlangıç durumuna döner');
 select is((select acilis_saati from public.calisma_saatleri where gun = 1), '07:00'::time, '#25 Çalışma saatleri başlangıç değerine döner');
+select is((select islev from public.arac_bariyerleri where kod = 'K-B2'), 'cikis'::public.bariyer_islevi, '#25 Sıfırlama bariyer yön atamasını korur');
 select is_empty($$ select * from public.kayit_zincirini_dogrula('erisim_kayitlari') $$, 'Sıfırlama sonrası hash zinciri sağlam');
 
 select * from finish();

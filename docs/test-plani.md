@@ -15,8 +15,8 @@ Veritabanı testleri: [`supabase/tests/database/01_butunluk_ve_erisim.test.sql`]
 
 | Tarih | Ortam | Sonuç |
 |---|---|---|
-| 2026-12-09 | Yerel Supabase (PostgreSQL 17, Docker) | **124 / 124 geçti** |
-| 2026-12-09 | Bulut demo projesi (`dvhvgyjzkykareoqdsnh`, eu-west-1) — transaction geri alındı, veri değişmedi | **124 / 124 geçti** |
+| 2026-12-09 | Yerel Supabase (PostgreSQL 17, Docker), sıfırdan `db reset` sonrası | **129 / 129 geçti** |
+| 2026-12-09 | Bulut demo projesi (`dvhvgyjzkykareoqdsnh`, eu-west-1) — transaction geri alındı, veri değişmedi | **129 / 129 geçti** |
 
 ## Senaryo durumu (belge §22)
 
@@ -50,7 +50,7 @@ Veritabanı testleri: [`supabase/tests/database/01_butunluk_ve_erisim.test.sql`]
 | 26 | Import önizleme, hata raporu, denetim | Web/Edge | ⏳ bekliyor |
 | 27 | Kullanıcı yalnızca kendi geçmişini görür | DB | ✅ geçti · mobil arayüz: bekliyor |
 
-Ek doğrulanan kurallar: tek rol (bileşik FK + ertelenmiş kısıt), kullanıcı türü değiştirilemez, pasif kart yeniden aktifleşmez, kart UID'si iki kart tablosu arasında benzersiz, olay idempotentliği, anti-passback yok, denetleyici başka girişin okuyucusu adına olay gönderemez, kişisel cihazdan güvenlik paneli açılamaz, anon rol hiçbir tabloyu okuyamaz, istemci tablolara doğrudan yazamaz, kullanıcı pasifleştirmede kart/izin/oturum iptali, çalışma saati değişikliğinin karar motoruna anında yansıması.
+Ek doğrulanan kurallar: tek rol (bileşik FK + ertelenmiş kısıt), kullanıcı türü değiştirilemez, pasif kart yeniden aktifleşmez, kart UID'si iki kart tablosu arasında benzersiz, olay idempotentliği, anti-passback yok, tek yönlü bariyerde ters yönlü geçiş engeli, denetleyici başka girişin okuyucusu adına olay gönderemez, kişisel cihazdan güvenlik paneli açılamaz, anon rol hiçbir tabloyu okuyamaz, istemci tablolara doğrudan yazamaz, kullanıcı pasifleştirmede kart/izin/oturum iptali, çalışma saati değişikliğinin karar motoruna anında yansıması.
 
 ## Bilinen sınırlar
 

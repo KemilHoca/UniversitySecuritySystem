@@ -33,6 +33,7 @@
 | 10 | `..100900_islem_fonksiyonlari.sql` | Güvenlik, yönetici, kullanıcı ve cihaz geçidi RPC'leri |
 | 11 | `..101000_rls_ve_yetkiler.sql` | RLS, tablo ve fonksiyon yetkileri, Realtime yayın ve kanal politikası |
 | 12 | `..101100_demo_verileri.sql` | Demo veri yükleme ve demo sıfırlama |
+| 13 | `..110000_bariyer_yonleri.sql` | Bariyer yön ataması, ters yön engeli, sıfırlamanın atamayı geri yüklemesi |
 
 **Geri alma / onarım yaklaşımı:** Migration'lar ileri yönlüdür (Supabase CLI standardı). Uygulanmış bir migration düzenlenmez; düzeltme yeni bir migration ile yapılır. Demo ortamında şemanın tamamen yeniden kurulması gerekirse `supabase db reset` (yerel) veya — yalnızca demo projesinde, açık onayla — uzak şemanın temizlenip migration'ların yeniden uygulanması yoluna gidilir. Değiştirilemez kayıt tabloları bilinçli olarak `TRUNCATE`'e de kapalıdır; tam şema sıfırlaması bu nedenle tablo düzeyinde değil şema düzeyinde yapılır.
 
@@ -72,12 +73,14 @@ Her biri `kullanici_id` (PK) ve sabit değerli `kullanici_turu` sütunu taşır:
 | `donanim_denetleyicileri` | `kod`, `kampus_girisi` (UK), `anahtar_ozeti` (sha256), `son_sinyal_zamani` | Her girişte bir denetleyici. Simülatör (ileride ESP32/RPi) bu kimlikle bağlanır. |
 | `turnikeler` | `kod` (UK, ör. `K-T1`), `kampus_girisi`, `sira_no`, `aktif`, `baglanti_durumu`, `son_acilma_zamani` | `UNIQUE(kampus_girisi, sira_no)` |
 | `kart_okuyuculari` | `turnike_id` (FK), `kod` (ör. `K-T1-DIS`), `taraf` (`dis`/`ic`), `yon` (`giris`/`cikis`) | `UNIQUE(turnike_id, taraf)`, `UNIQUE(turnike_id, yon)`, CHECK dış⇔giriş |
-| `arac_bariyerleri` | `kod` (ör. `K-B1`), `kampus_girisi`, `islev` (`giris`/`cikis`/`cift_yonlu`/`bilinmiyor`), `aciklama` | İşlev **tahmin edilmez**, başlangıçta `bilinmiyor`; yönetici düzenler. |
+| `arac_bariyerleri` | `kod` (ör. `K-B1`), `kampus_girisi`, `islev` (`giris`/`cikis`/`cift_yonlu`/`bilinmiyor`), `aciklama` | Bariyerler tek yönlüdür. Atama: **K-B1 giriş, K-B2 çıkış, K-B3 giriş, G-B1 giriş, G-B2 çıkış**. Ters yönlü geçiş kaydı tetikleyiciyle reddedilir. Yönetici değiştirebilir. |
 | `guvenlik_terminalleri` | `kod` (`KUZEY_TERMINAL`, `GUNEY_TERMINAL`), `kampus_girisi` (UK) | |
 | `terminal_kapi_yetkileri` | `terminal_id`, `turnike_id` **veya** `bariyer_id` | CHECK tam olarak biri dolu; bir kapı tek terminale bağlı (partial unique); tetikleyici: kapı terminal ile aynı girişte olmalı |
 | `terminal_cihazlari` | `terminal_id`, `cihaz_adi`, `eslestirme_kodu_ozeti`, `acik_anahtar_jwk`, `aktiflestirme_tarihi`, `iptal_tarihi` | Eşleştirme kodu tek kullanımlık ve 10 dk; aktif cihazda kod özeti null olmalı (CHECK) |
 
 Başlangıç envanteri: Kuzey 4 turnike (8 okuyucu) + 3 bariyer; Güney 4 turnike (8 okuyucu) + 2 bariyer → **8 turnike, 16 okuyucu, 5 bariyer**.
+
+Yaya turnikelerinde giriş ve çıkış aynı turnikenin iki ayrı okuyucusuyla yapılır. Araç bariyerleri ise **tek yönlüdür** (ayrı giriş ve çıkış bariyerleri).
 
 ### 3.3 Kartlar, araçlar, ziyaretçiler
 

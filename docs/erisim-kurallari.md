@@ -45,6 +45,7 @@ Ziyaretçi kartıyla çıkışta açık ziyaret oturumu otomatik kapanır.
 
 | # | Koşul | Sonuç |
 |---|---|---|
+| 0 | İstenen yön bariyerin yönüyle uyuşmuyor (ör. çıkış bariyerinde giriş) | işlem hata ile reddedilir, kayıt oluşmaz |
 | 1 | Bariyer pasif | ret `nokta_pasif` |
 | 2 | Yön = çıkış | **izin** |
 | 3 | Plaka kayıtlı değil | ret `bilinmeyen_plaka` |
@@ -63,8 +64,8 @@ Ziyaretçi kartıyla çıkışta açık ziyaret oturumu otomatik kapanır.
 ## 5. Manuel açma (güvenlik terminali)
 
 - Yalnızca eşleştirilmiş terminalden açılmış geçerli güvenlik oturumuyla ve yalnızca o terminalin `terminal_kapi_yetkileri` kapsamındaki kapılar için.
-  - `KUZEY_TERMINAL`: K-T1…K-T4, K-B1…K-B3
-  - `GUNEY_TERMINAL`: G-T1…G-T4, G-B1, G-B2
+  - `KUZEY_TERMINAL`: K-T1…K-T4, K-B1 (giriş), K-B2 (çıkış), K-B3 (giriş)
+  - `GUNEY_TERMINAL`: G-T1…G-T4, G-B1 (giriş), G-B2 (çıkış)
 - Neden kategorileri: `Ziyaret`, `Görevli/Teknik İş`, `Teslimat`, `Diğer` + ek detay. Ziyaretçi dışındaki geçişlerde isteğe bağlıdır.
 - Kayıt: işlemi yapan görevli, terminal, kapı, yön, zaman, neden; kapı için `kapi_komutlari`'na açma komutu yazılır.
 - **Yönetici manuel açma yapamaz** (terminal oturumu yoktur → `42501`).

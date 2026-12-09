@@ -774,6 +774,9 @@ isOneToOne: false
 "bariyer_guncelle":
 { Args: { "p_aciklama": string,"p_aktif": boolean,"p_bariyer_id": string,"p_islev": Database["public"]['Enums']["bariyer_islevi"] }; Returns: undefined
                            },
+"bariyer_varsayilanlarini_uygula":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "bugun_baslangic":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
