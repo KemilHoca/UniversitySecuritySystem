@@ -4,7 +4,7 @@
 > E-posta adresleri gerçekte kullanılamayan `.test` alan adındadır.
 
 Ortak demo parolası: **`Demo.Kampus2026`**
-"Demo Verilerini Başlangıç Durumuna Döndür" işlemi tüm demo parolalarını bu değere döndürür.
+"Demo Verilerini Başlangıç Durumuna Döndür" işlemi yönetici dışındaki demo parolalarını bu değere döndürür (yönetici parolası ve MFA kaydı korunur; bkz. aşağıda).
 
 | Rol | E-posta | Ad Soyad | Not |
 |---|---|---|---|
@@ -35,4 +35,8 @@ Geçerli QR'ler mobil uygulamada canlı üretilir ve 30 saniye geçerlidir.
 
 ## Yönetici MFA hakkında (herkese açık demo)
 
-Demo yönetici hesabı tek olduğundan TOTP'yi ilk kaydeden kişinin cihazı geçerli olur. Demo sıfırlama demo hesaplarının MFA faktörlerini temizler; bir sonraki sunucu yeniden kayıt yapar.
+Demo yönetici hesabı tek olduğundan TOTP'yi ilk kaydeden kişinin cihazı geçerli olur. Bu yüzden canlı demoda proje sahibi, adresi paylaşmadan önce yönetici hesabına girip TOTP'yi kaydeder ve **yönetici parolasını değiştirir** (bkz. [yayinlama.md §2.1](yayinlama.md)).
+
+Demo sıfırlama **yönetici hesabının parolasına ve MFA kaydına dokunmaz**; yalnızca öğrenci, personel ve güvenlik demo hesaplarının parolalarını `Demo.Kampus2026` değerine döndürür ve MFA faktörlerini temizler. (Önceki davranış yönetici parolasını da herkese açık değere döndürüp TOTP'yi siliyordu; canlı demoda hesabın ele geçirilmesine yol açabileceği için Aşama 5'te değiştirildi.) Yönetici parolası yalnızca hesap ilk kez oluşturulurken demo değerine ayarlanır.
+
+Pasif hesaplar Auth düzeyinde de engellidir; giriş denemesi `user_banned` yanıtı alır.

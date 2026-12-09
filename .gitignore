@@ -28,6 +28,7 @@ supabase/signing_keys.json
 
 # Simülatör yerel çevrimdışı kuyruğu
 simulator/.veri/
+simulator/.veri-*/
 
 # Editör / işletim sistemi
 .DS_Store

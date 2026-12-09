@@ -42,6 +42,8 @@
 | 19 | `..130300_sifirlama_kilit_azaltma.sql` | Sıfırlama yalnızca değişen satırları günceller |
 | 20 | `..130400_sinyal_kilit_duzeltmesi.sql` | Düzeltme: sinyal kilitli satırı beklemez (deadlock önleme) |
 | 21 | `..140000_mobil_gecmis.sql` | Mobil: kullanıcının kendi geçiş geçmişi (`gecis_gecmisim`) |
+| 22 | `20261210100000_hesap_engelleme.sql` | Düzeltme: pasif hesap Auth'ta sonlu tarihle engellenir (`'infinity'` Auth sunucusunda 500 veriyordu); yönetici pasifleştirmesi Auth hesabını da engeller |
+| 23 | `20261210100100_yonetici_kimlik_korumasi.sql` | Güvenlik: demo sıfırlama yönetici parolasını ve MFA faktörlerini korur (canlı demoda hesap ele geçirmeyi önler) |
 
 **Geri alma / onarım yaklaşımı:** Migration'lar ileri yönlüdür (Supabase CLI standardı). Uygulanmış bir migration düzenlenmez; düzeltme yeni bir migration ile yapılır. Demo ortamında şemanın tamamen yeniden kurulması gerekirse `supabase db reset` (yerel) veya — yalnızca demo projesinde, açık onayla — uzak şemanın temizlenip migration'ların yeniden uygulanması yoluna gidilir. Değiştirilemez kayıt tabloları bilinçli olarak `TRUNCATE`'e de kapalıdır; tam şema sıfırlaması bu nedenle tablo düzeyinde değil şema düzeyinde yapılır.
 

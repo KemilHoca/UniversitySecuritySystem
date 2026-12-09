@@ -1,7 +1,8 @@
+import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { label } from '../lib/format'
-import { Badge, Button, DemoBanner } from './ui'
+import { Badge, Button, DemoBanner, Spinner } from './ui'
 
 export interface NavItem {
   to: string
@@ -50,7 +51,9 @@ export function Layout({ nav }: { nav: NavItem[] }) {
         </div>
       )}
       <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-4">
-        <Outlet />
+        <Suspense fallback={<Spinner label="Sayfa yükleniyor…" />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   )

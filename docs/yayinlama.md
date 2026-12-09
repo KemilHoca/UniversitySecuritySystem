@@ -12,16 +12,58 @@
 | Edge Functions | `npx supabase functions deploy --remote --use-api` |
 | Demo verisi | İlk kurulumda bir kez: `update sistem_ayarlari set supabase_proje_ref = '<ref>'; select demo_verilerini_yukle(false);` |
 
-Proje panelinde elle kontrol edilmesi gereken Auth ayarları (CLI ile değiştirilmedi):
-- *Allow new users to sign up*: **kapalı** (açık kayıt yok).
+Proje panelinde elle kontrol edilmesi gereken Auth ayarları (CLI ile değiştirilmedi; `config push` tüm Auth yapılandırmasını üzerine yazacağı için kullanılmadı):
+- *Authentication → Sign In / Providers → Allow new users to sign up*: **kapalı** olmalı. 2026-12-10 kontrolünde (herkese açık `/auth/v1/settings` uç noktası) bulutta **açık** olduğu görüldü; canlı yayından önce kapatılmalıdır. Açık kalırsa web paketindeki yayınlanabilir anahtarla herkes Auth hesabı açabilir (bu hesaplar rol kaydı olmadığı için hiçbir veriye erişemez, ancak gereksiz hesap ve e-posta trafiği oluşur). Yönetici kullanıcı oluşturma bu ayardan etkilenmez.
 - Parola: en az 10 karakter, küçük + büyük harf + rakam.
 - MFA → TOTP: **açık** (yönetici için zorunlu).
 
-## 2. Web paneli
+Kontrol (gizli değer gerektirmez): `GET https://<ref>.supabase.co/auth/v1/settings` (başlık: `apikey: <yayınlanabilir anahtar>`) → `disable_signup: true` beklenir.
 
-*(Aşama 5'te yayınlanacak — Vercel `*.vercel.app` ücretsiz alt alan adı; koşullar yayın anında kontrol edilecek.)*
+## 2. Web paneli (Vercel, `*.vercel.app`)
 
-Ortam değişkenleri (yalnızca gizli olmayan değerler): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_REF`.
+Yapılandırma: [`apps/web/vercel.json`](../apps/web/vercel.json) — Vite derlemesi, tek sayfa uygulama yönlendirmesi ve güvenlik başlıkları:
+`Content-Security-Policy` (betik yalnızca kendi alan adından; ağ bağlantısı yalnızca `*.supabase.co`; çerçeve içine alınamaz), `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `Permissions-Policy` (kamera/mikrofon/konum kapalı), HSTS, `X-Robots-Tag: noindex`.
+Aynı başlıklar `vite preview` ile yerelde de uygulanır (tek kaynak `vercel.json`).
+
+**Plan:** Vercel *Hobby* planı ücretsizdir ancak yalnızca **kişisel, ticari olmayan** kullanım içindir. Proje ticari bir iş (ör. kuruma satış/teklif) kapsamındaysa ücretli plan gerekir; bu karar proje sahibine aittir. Güncel koşullar vercel.com/legal'da kontrol edilmelidir.
+
+### 2.1 Yayından ÖNCE (sıra önemli)
+1. Supabase'de açık kaydı kapatın (bkz. §1).
+2. Vercel'de projeyi oluşturun (aşağıda).
+3. **Adresi kimseyle paylaşmadan önce** canlı sitede `yonetici@demo-kampus.test` ile giriş yapın → TOTP'yi kendi telefonunuza kaydedin → *Parolamı Değiştir* ile yönetici parolasını yalnızca sizin bildiğiniz bir parolayla değiştirin. (Demo parolası herkese açık dokümanda yazdığı için bu adım atlanırsa adresi bilen biri önce davranıp kendi doğrulayıcısını kaydedebilir. Demo sıfırlama yönetici parolasına ve MFA kaydına dokunmaz.)
+4. Yönetici panelinde *Terminaller → Eşleştirme kodu üret* → kulübe bilgisayarında `/terminal-eslestir`.
+
+### 2.2 Vercel'de oluşturma (önerilen: GitHub bağlantısı)
+1. vercel.com → *Add New → Project* → GitHub deposunu içe aktarın.
+2. **Root Directory:** `apps/web` (Framework: Vite — `vercel.json`'dan okunur).
+3. *Environment Variables* (gizli olmayan değerler; Production ve Preview):
+   | Değişken | Değer |
+   |---|---|
+   | `VITE_SUPABASE_URL` | `https://dvhvgyjzkykareoqdsnh.supabase.co` |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase → *Project Settings → API Keys* → **Publishable** anahtar (`sb_publishable_…`). **Secret/service_role anahtarı asla girilmez.** |
+   | `VITE_SUPABASE_PROJECT_REF` | `dvhvgyjzkykareoqdsnh` |
+4. *Deploy*. Sonraki her `git push` otomatik yeniden yayınlar.
+
+Alternatif (CLI): `npx vercel login` → `npx vercel --cwd apps/web` (ilk seferde aynı ortam değişkenleri sorulur/eklenir) → `npx vercel --cwd apps/web --prod`.
+
+Uygulama yalnızca e-posta+parola girişi kullandığı için Supabase'de ek yönlendirme adresi (Redirect URL) gerekmez.
+
+### 2.3 Yayından önce yerel prova
+`apps/web/.env.bulut.local` (gitignore'da; bulut adresi ve yayınlanabilir anahtar) ile üretim derlemesini aynı güvenlik başlıklarıyla bulut projesine karşı çalıştırır:
+
+```powershell
+npm --prefix apps/web run onizleme:bulut
+```
+→ http://localhost:4173
+
+### 2.4 Bulut simülatörü
+```powershell
+npm --prefix simulator run kurulum:bulut -- --onay
+```
+```powershell
+npm --prefix simulator run start:bulut
+```
+Kurulum betiği bağlı projede denetleyici anahtarlarını yeniler (eskiler geçersiz olur) ve `simulator/.env.bulut` dosyasına yazar; anahtar ekrana basılmaz, service_role anahtarı kullanılmaz (Supabase CLI girişi gerekir). Simülatör yalnızca `127.0.0.1:5181` adresinde çalışır, ayrı bir çevrimdışı kuyruk (`.veri-bulut`) kullanır.
 
 ## 3. Mobil uygulama (Expo / EAS Build)
 

@@ -17,6 +17,12 @@ Edge Function duman testi (yerel yığında, gerçek HTTP çağrılarıyla): [`s
 node supabase/tests/functions/duman-testi.mjs
 ```
 
+Bulut uçtan uca kontrolü (bulut simülatörü `npm --prefix simulator run start:bulut` ile çalışırken; yalnızca sahte demo hesapları, gizli anahtar kullanmaz): [`supabase/tests/functions/bulut-kontrolu.mjs`](../supabase/tests/functions/bulut-kontrolu.mjs)
+
+```powershell
+node supabase/tests/functions/bulut-kontrolu.mjs
+```
+
 ## Son çalıştırma
 
 | Tarih | Ortam | Sonuç |
@@ -30,6 +36,11 @@ node supabase/tests/functions/duman-testi.mjs
 | 2026-12-09 | pgTAP, simülatör çalışırken art arda 8 çalıştırma (kilit çakışması düzeltmesi sonrası) | **8 / 8 çalıştırma geçti** |
 | 2026-12-09 | Web paneli, yerel yığın, tarayıcıda elle (bkz. §Web) | Aşağıdaki listede |
 | 2026-12-09 | Bulutta dağıtılan fonksiyonlar: oturumsuz/yanlış kod/anahtarsız istek reddi (curl) | 401 / 400 / 401 — beklendiği gibi |
+| 2026-12-10 | Aşama 5 tam yerel geçiş: pgTAP, Edge duman testi, simülatör senaryoları, web derleme + lint, simülatör ve mobil tip kontrolü | **137 / 137**, **42 / 42**, **32 / 32**; derlemeler temiz (lint: yalnızca uyarı) |
+| 2026-12-10 | pgTAP, bulut demo projesi (iki yeni migration uygulandıktan sonra) | **137 / 137 geçti** |
+| 2026-12-10 | Bulut uçtan uca kontrolü (`bulut-kontrolu.mjs`): bulut simülatörü + bulut Auth/RLS/Edge | **31 / 31 geçti** |
+| 2026-12-10 | Bulut bütünlüğü: erişim ve denetim hash zincirleri; şüpheli geçiş uyarısı oluşumu | zincir sorunu 0 / 0; uyarı oluştu |
+| 2026-12-10 | Üretim web derlemesi (`onizleme:bulut`) bulut projesine karşı, Vercel güvenlik başlıklarıyla | sayfa yüklendi, konsol hatası / CSP ihlali yok; başlıklar `curl` ile doğrulandı |
 
 ## Senaryo durumu (belge §22)
 
@@ -79,6 +90,19 @@ Ek doğrulanan kurallar: tek rol (bileşik FK + ertelenmiş kısıt), kullanıc�
 - **Şüpheli geçiş yinelenen uyarı kontrolü** zaman penceresinin üst sınırını kontrol etmiyordu; daha sonraki bir uyarı, geçmiş zamanlı (çevrimdışı aktarılan) olayların uyarısını engelleyebiliyordu. → `20261209130200_uyari_pencere_duzeltmesi.sql`
 - **Kilit çakışması (deadlock):** denetleyici sinyali girişteki tüm kapı satırlarını her 5 sn'de güncelliyordu; demo sıfırlama ile karşılıklı kilitlenebiliyordu. → sinyal artık kilitli satırı atlar ve yalnızca gerektiğinde yazar (`20261209130400_sinyal_kilit_duzeltmesi.sql`).
 - Testler artık demo yöneticinin MFA kaydına dokunmaz (ayrı yerel test yöneticisi) ve simülatörün denetleyici anahtarını döndürmez.
+
+## Aşama 5'te bulut testinin yakaladığı hatalar (düzeltildi)
+
+- **Pasif hesap girişi 500 veriyordu:** demo verisi pasif hesabı `banned_until = 'infinity'` ile engelliyordu; Supabase Auth bu değeri okuyamadığı için giriş "Database error querying schema" (500) ile düşüyordu. Giriş yine engelleniyordu ama yanıt yanlıştı. → sonlu tarih; yanıt artık `user_banned` (`20261210100000_hesap_engelleme.sql`).
+- **Yönetici pasifleştirmesi Auth hesabını engellemiyordu:** veri erişimi zaten kapalıydı (tüm yetki yardımcıları `aktif` kontrol eder), ancak hesap yeni oturum açabiliyordu. → pasifleştirme Auth hesabını da engeller (aynı migration; pgTAP testi eklendi).
+- **Canlı demoda yönetici hesabı ele geçirme riski:** demo parolası herkese açık, yönetici TOTP'si ilk girişte kaydediliyor ve demo sıfırlama yönetici parolasını + TOTP'sini sıfırlıyordu. → sıfırlama yönetici kimlik bilgilerini korur (`20261210100100_yonetici_kimlik_korumasi.sql`; pgTAP: parola ve faktör korunur, diğer hesapların faktörleri silinir). Bulut yöneticisinde henüz TOTP kayıtlı değil (yerelde kaydedilmişti) — proje sahibi yayından önce kaydeder.
+- **Bulut projesinde açık kayıt açık** (`disable_signup: false`) — kod değil proje ayarı; proje sahibi panelden kapatır (bkz. yayinlama.md §1).
+
+## Bulut uçtan uca kontrolünün kapsamı (2026-12-10)
+
+Anonim erişim reddi (6 tablo + QR üretimi) · pasif hesap `user_banned` · öğrenci yalnızca kendi verisi, kayıt ekleyemez · dinamik QR → bulut simülatörü çıkış okuyucusu izin, tekrar kullanım reddi, kapalı saatte giriş reddi (`kapali_saat`) · turnike challenge QR → mobil yanıt → merkez komutu simülatörde G-T2'yi açtı, challenge tekrar kullanılamaz · eşleştirilmemiş tarayıcıda güvenlik paneli 403, panel oturumu olmadan kayıt/ziyaretçi verisi yok · yönetici yalnızca parola ile aal1, kullanıcı listesi ve kullanıcı yönetimi reddedildi · 3 bilinmeyen kart → bulutta şüpheli geçiş uyarısı.
+
+**Bulutta tarayıcıda yapılmadı:** yönetici TOTP kaydı ve yönetici/güvenlik panellerinin bulutta tarayıcıdan kullanımı (TOTP proje sahibinin telefonunda; ayrıca demo parolasının yerel olmayan bir sunucuya tarayıcı formuyla gönderilmesi asistan tarafından yapılmadı). Bu akışlar yerel yığında tarayıcıda doğrulanmıştı (bkz. §Web); canlı yayında proje sahibi tarafından denenmesi gerekir.
 
 ## Mobil (web önizlemesinde elle, 2026-12-09, yerel yığın)
 

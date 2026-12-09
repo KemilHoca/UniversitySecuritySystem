@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/AuthProvider'
 import { Layout } from './components/Layout'
@@ -6,17 +7,19 @@ import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { LoginPage } from './pages/LoginPage'
 import { MfaPage } from './pages/MfaPage'
 import { TerminalPairPage } from './pages/TerminalPairPage'
-import { GuardDashboard } from './pages/guard/GuardDashboard'
-import { AdminHome } from './pages/admin/AdminHome'
-import { UsersPage } from './pages/admin/UsersPage'
-import { UserDetailPage } from './pages/admin/UserDetailPage'
-import { ImportPage } from './pages/admin/ImportPage'
-import { AccessLogsPage } from './pages/admin/AccessLogsPage'
-import { AuditLogsPage } from './pages/admin/AuditLogsPage'
-import { VisitorsPage } from './pages/admin/VisitorsPage'
-import { TerminalsPage } from './pages/admin/TerminalsPage'
-import { SettingsPage } from './pages/admin/SettingsPage'
-import { DemoPage } from './pages/admin/DemoPage'
+
+// Yönetici ve güvenlik sayfaları ayrı paketlere bölünür; ilk yükleme küçülür.
+const GuardDashboard = lazy(() => import('./pages/guard/GuardDashboard').then((m) => ({ default: m.GuardDashboard })))
+const AdminHome = lazy(() => import('./pages/admin/AdminHome').then((m) => ({ default: m.AdminHome })))
+const UsersPage = lazy(() => import('./pages/admin/UsersPage').then((m) => ({ default: m.UsersPage })))
+const UserDetailPage = lazy(() => import('./pages/admin/UserDetailPage').then((m) => ({ default: m.UserDetailPage })))
+const ImportPage = lazy(() => import('./pages/admin/ImportPage').then((m) => ({ default: m.ImportPage })))
+const AccessLogsPage = lazy(() => import('./pages/admin/AccessLogsPage').then((m) => ({ default: m.AccessLogsPage })))
+const AuditLogsPage = lazy(() => import('./pages/admin/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage })))
+const VisitorsPage = lazy(() => import('./pages/admin/VisitorsPage').then((m) => ({ default: m.VisitorsPage })))
+const TerminalsPage = lazy(() => import('./pages/admin/TerminalsPage').then((m) => ({ default: m.TerminalsPage })))
+const SettingsPage = lazy(() => import('./pages/admin/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+const DemoPage = lazy(() => import('./pages/admin/DemoPage').then((m) => ({ default: m.DemoPage })))
 
 const adminNav = [
   { to: '/yonetim', label: 'Özet', end: true },

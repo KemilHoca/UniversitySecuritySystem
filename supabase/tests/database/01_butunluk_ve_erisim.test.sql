@@ -377,10 +377,17 @@ select is((select count(*)::int from public.kartlar where kullanici_id = (select
 select is((select count(*)::int from public.arac_izinleri i join public.araclar a using (arac_id)
            where a.kullanici_id = (select akd1 from t_ids) and i.iptal_zamani is null and i.bitis_zamani > now()), 0, 'Pasif kullanıcının araç izinleri sonlanır');
 select ok((select count(*) from public.erisim_kayitlari where kullanici_id = (select akd1 from t_ids)) > 0, 'Pasif kullanıcının geçmiş kayıtları korunur');
+select ok((select isfinite(banned_until) and banned_until > now() + interval '50 years' from auth.users where id = (select akd1 from t_ids)),
+  'Pasif kullanıcı Auth düzeyinde de engellenir (sonlu tarih; Auth sunucusu okuyabilir)');
 
 -- ---------------------------------------------------------------------
 -- Demo sıfırlama (#25)
 -- ---------------------------------------------------------------------
+-- Yönetici kimlik bilgileri sıfırlamada korunmalı (canlı demoda hesap ele geçirmeyi önler)
+update auth.users set encrypted_password = extensions.crypt('Ozel.Yonetici-Parola1', extensions.gen_salt('bf')) where id = (select yonetici from t_ids);
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret) values
+  ('fa000000-0000-4000-8000-000000000001', (select yonetici from t_ids), 'pgtap-yonetici', 'totp', 'verified', now(), now(), 'PGTAPSECRET1'),
+  ('fa000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000002', 'pgtap-guvenlik', 'totp', 'verified', now(), now(), 'PGTAPSECRET2');
 create temporary table t_sayim on commit drop as
   select (select count(*) from public.erisim_kayitlari) as erisim, (select count(*) from public.denetim_kayitlari) as denetim,
          (select count(*) from public.turnikeler) as turnike, public.aktif_donem_id() as donem,
@@ -401,6 +408,12 @@ select is((select durum from public.kartlar where kart_uid = 'B0000004'), 'aktif
 select is((select acilis_saati from public.calisma_saatleri where gun = 1), '07:00'::time, '#25 Çalışma saatleri başlangıç değerine döner');
 select is((select islev from public.arac_bariyerleri where kod = 'K-B2'), 'cikis'::public.bariyer_islevi, '#25 Sıfırlama bariyer yön atamasını korur');
 select is_empty($$ select * from public.kayit_zincirini_dogrula('erisim_kayitlari') $$, 'Sıfırlama sonrası hash zinciri sağlam');
+select ok((select banned_until is null from auth.users where id = (select akd1 from t_ids)), '#25 Demo kullanıcısının Auth engeli kalkar');
+select is((select count(*)::int from auth.users where banned_until = 'infinity'), 0, 'Hiçbir hesapta okunamayan sonsuz engel tarihi yok');
+select ok(exists (select 1 from auth.mfa_factors where id = 'fa000000-0000-4000-8000-000000000001'), '#25 Sıfırlama yöneticinin MFA faktörünü korur');
+select ok((select encrypted_password = extensions.crypt('Ozel.Yonetici-Parola1', encrypted_password) from auth.users where id = (select yonetici from t_ids)),
+  '#25 Sıfırlama yönetici parolasını herkese açık demo parolasına döndürmez');
+select ok(not exists (select 1 from auth.mfa_factors where id = 'fa000000-0000-4000-8000-000000000002'), '#25 Diğer demo hesaplarının MFA faktörleri temizlenir');
 
 select * from finish();
 rollback;

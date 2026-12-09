@@ -15,8 +15,18 @@ import { OfflineQueue } from './offline/OfflineQueue.ts'
 import type { ControllerConfig, Direction, OfflineEvent } from './types.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+// `--ortam bulut` → simulator/.env.bulut ve ayrı çevrimdışı kuyruk klasörü (.veri-bulut).
+// Böylece yerel yığında biriken olaylar asla bulut projesine aktarılmaz.
+const ortamIndex = process.argv.indexOf('--ortam')
+const ortam = ortamIndex > -1 ? (process.argv[ortamIndex + 1] ?? '') : ''
+if (ortam && !/^[a-z]+$/.test(ortam)) {
+  console.error('Geçersiz --ortam değeri (yalnızca küçük harf).')
+  process.exit(1)
+}
+const envFile = ortam ? `.env.${ortam}` : '.env'
+const queueDir = ortam ? `.veri-${ortam}` : '.veri'
 try {
-  process.loadEnvFile(join(root, '.env'))
+  process.loadEnvFile(join(root, envFile))
 } catch {
   /* .env yoksa ortam değişkenleri kullanılır */
 }
@@ -42,7 +52,7 @@ for (const config of inventory.denetleyiciler) {
     units.set(config.kod, { controller: null, hardware, anpr, config, error: `${config.anahtarDegiskeni} veya SIMULATOR_FUNCTIONS_URL tanımlı değil (simulator/.env).` })
     continue
   }
-  const controller = new Controller(config, new CentralClient(functionsUrl, config.kod, key), hardware, new OfflineQueue(join(root, '.veri', `${config.kod}.json`)), anpr)
+  const controller = new Controller(config, new CentralClient(functionsUrl, config.kod, key), hardware, new OfflineQueue(join(root, queueDir, `${config.kod}.json`)), anpr)
   controller.start()
   units.set(config.kod, { controller, hardware, anpr, config })
 }

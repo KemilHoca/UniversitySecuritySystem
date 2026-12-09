@@ -6,6 +6,8 @@
   "description": "Kampüs kapı denetleyicisi simülatörü (8 turnike / 16 okuyucu / 5 bariyer)",
   "scripts": {
     "start": "tsx src/server.ts",
+    "start:bulut": "tsx src/server.ts --ortam bulut",
+    "kurulum:bulut": "tsx scripts/bulut-kurulum.ts",
     "kurulum:yerel": "tsx scripts/yerel-kurulum.ts",
     "senaryolar": "tsx test/senaryolar.ts",
     "typecheck": "tsc --noEmit"

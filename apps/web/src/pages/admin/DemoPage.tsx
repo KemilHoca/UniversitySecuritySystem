@@ -8,7 +8,7 @@ import { projectRef, supabase } from '../../lib/supabase'
 const CONFIRM_TEXT = 'DEMO VERILERINI SIFIRLA'
 
 export function DemoPage() {
-  const { handleError, signOut } = useAuth()
+  const { handleError } = useAuth()
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ tone: 'green' | 'red'; text: string } | null>(null)
@@ -21,8 +21,7 @@ export function DemoPage() {
     setBusy(false)
     if (error) return setMessage({ tone: 'red', text: handleError(error) })
     setConfirm('')
-    setMessage({ tone: 'green', text: 'Demo verileri başlangıç durumuna döndürüldü. Yeni bir demo dönemi açıldı. MFA kaydınız da sıfırlandığı için yeniden giriş yapmanız gerekecek.' })
-    window.setTimeout(() => void signOut('Demo verileri sıfırlandı. Lütfen yeniden giriş yapın (MFA yeniden kaydedilecek).'), 4000)
+    setMessage({ tone: 'green', text: 'Demo verileri başlangıç durumuna döndürüldü. Yeni bir demo dönemi açıldı. Yönetici parolanız ve MFA kaydınız korunmuştur.' })
   }
 
   return (
@@ -32,7 +31,8 @@ export function DemoPage() {
         <div className="flex flex-col gap-3 text-sm">
           <p>Bu işlem:</p>
           <ul className="list-disc pl-5 text-slate-700">
-            <li>Demo hesaplarını, kartları, araçları, izinleri, ziyaretçileri ve ayarları başlangıç durumuna döndürür; demo parolalarını sıfırlar.</li>
+            <li>Demo hesaplarını, kartları, araçları, izinleri, ziyaretçileri ve ayarları başlangıç durumuna döndürür; öğrenci, personel ve güvenlik demo hesaplarının parolalarını ve MFA kayıtlarını sıfırlar.</li>
+            <li><strong>Yönetici hesabının parolasına ve MFA kaydına dokunmaz</strong> (canlı demoda herkese açık demo parolasıyla yönetici hesabının ele geçirilmesini önler).</li>
             <li>Erişim ve denetim kayıtlarını <strong>silmez</strong> (değiştirilemezler); yeni bir demo dönemi açar. Eski dönem kayıtları Erişim Kayıtları sayfasından seçilerek görülebilir.</li>
             <li>Şemayı, migration'ları, envanteri, terminal eşleştirmelerini, denetleyici anahtarlarını ve Supabase proje ayarlarını değiştirmez.</li>
             <li>Sıfırlama denetim kaydına yazılır.</li>

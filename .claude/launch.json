@@ -35,6 +35,28 @@
         "8081"
       ],
       "port": 8081
+    },
+    {
+      "name": "web-bulut",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/web",
+        "run",
+        "onizleme:bulut"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "simulator-bulut",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "simulator",
+        "run",
+        "start:bulut"
+      ],
+      "port": 5181
     }
   ]
 }

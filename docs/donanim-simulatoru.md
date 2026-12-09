@@ -70,9 +70,11 @@ Arayüz: http://127.0.0.1:5180
 `kurulum:yerel` yalnızca yerel yığında çalışır; iki denetleyici için yeni anahtar üretir (eski anahtarlar geçersizleşir) ve `simulator/.env` dosyasını yazar. Anahtarlar ekrana yazdırılmaz ve `.env` commit edilmez.
 
 ### Bulut demo projesine bağlamak
-1. Yönetici panelinde *Terminaller → Kapı denetleyicileri → Yeni anahtar üret* (her denetleyici için; anahtar yalnızca bir kez gösterilir).
-2. `simulator/.env` (bkz. `simulator/.env.example`): `SIMULATOR_FUNCTIONS_URL=https://<proje-ref>.supabase.co/functions/v1` ve iki anahtar.
-3. `npm start`.
+**Betikle (önerilen):** Supabase CLI girişi ve `supabase link` yapılmış olmalı.
+1. `npm run kurulum:bulut -- --onay` → bağlı projede iki denetleyicinin anahtarını yeniler (eskiler geçersiz olur) ve `simulator/.env.bulut` yazar. Anahtarlar ekrana basılmaz; service_role anahtarı kullanılmaz.
+2. `npm run start:bulut` → http://127.0.0.1:5181 (yerel simülatörden ayrı port ve ayrı çevrimdışı kuyruk `.veri-bulut`; yerel kuyruktaki olaylar buluta gitmez).
+
+**Elle:** Yönetici panelinde *Terminaller → Kapı denetleyicileri → Yeni anahtar üret* (anahtar yalnızca bir kez gösterilir) → değerleri `simulator/.env.bulut` dosyasına yazın (`SIMULATOR_FUNCTIONS_URL=https://<proje-ref>.supabase.co/functions/v1`, iki anahtar, `SIMULATOR_PORT=5181`) → `npm run start:bulut`.
 
 Simülatör yalnızca `127.0.0.1` adresine bağlanır ve internete yayınlanmamalıdır (anahtarları tutar).
 

@@ -51,7 +51,8 @@ Ziyaretçi kişisel verileri için **sütun bazlı** koruma: güvenlik görevlis
 
 ## 4. Kimlik doğrulama
 
-- E-posta + parola (Supabase Auth). **Açık kayıt kapalı** (`enable_signup = false`); hesaplar seed veya yönetici tarafından oluşturulur.
+- E-posta + parola (Supabase Auth). **Açık kayıt kapalı** (`enable_signup = false`, yerel yapılandırma); bulut projesinde bu ayar panelden elle kapatılır (bkz. [yayinlama.md §1](yayinlama.md)). Hesaplar seed veya yönetici tarafından oluşturulur. Rol kaydı olmayan bir Auth hesabı (ör. açık kayıtla oluşmuşsa) hiçbir veriye erişemez: tüm yetki yardımcıları `kullanicilar` satırını ve `aktif` bayrağını kontrol eder.
+- **Pasif kullanıcı:** yönetici pasife aldığında uygulama verisi kapanır, oturumlar silinir ve Auth hesabı ~100 yıl engellenir (`banned_until`; `'infinity'` Auth sunucusu tarafından okunamadığı için sonlu tarih kullanılır). Giriş denemesi `user_banned` döner.
 - Parola politikası: en az 10 karakter, küçük harf + büyük harf + rakam.
 - **Parolamı Değiştir:** Edge Function mevcut parolayı sunucuda doğrular, ardından yeni parolayı ayarlar. Parola loglanmaz, istemcide saklanmaz.
 - **Yönetici MFA (TOTP) zorunlu:** Supabase TOTP ücretsiz planda kullanılabilir. Yönetici panel oturumu yalnızca `aal2` Auth oturumundan açılır; `yonetici_mi()` her çağrıda JWT `aal` değerini kontrol eder. MFA'sız yönetici JWT'si hiçbir yönetici verisini okuyamaz/yazamaz.
@@ -110,3 +111,5 @@ Her kampüs girişinin denetleyicisi (simülatör) yönetici panelinden üretile
 - Açık kayıt kapalı; anon rol hiçbir veriye erişemez.
 - Supabase Auth hız sınırları (giriş denemeleri) etkin; QR üretiminde kullanıcı başına dakikada 12 istek sınırı.
 - Demo hesapları yalnızca sahte veriye erişir; arayüzde ve dokümantasyonda "gerçek veri girmeyin" uyarısı bulunur.
+- **Yönetici kimlik bilgisi koruması:** demo parolası herkese açık olduğundan demo sıfırlama yönetici parolasını ve MFA faktörlerini korur; proje sahibi canlı yayından önce TOTP kaydeder ve parolayı değiştirir. Güvenlik hesapları herkese açık parolaya rağmen yalnızca yöneticinin eşleştirdiği terminalden panel açabilir.
+- **Web güvenlik başlıkları** (`apps/web/vercel.json`): CSP (`script-src 'self'`, `connect-src` yalnızca `*.supabase.co`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, HSTS, `noindex`.
