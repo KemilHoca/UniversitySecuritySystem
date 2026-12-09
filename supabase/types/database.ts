@@ -405,6 +405,26 @@ isOneToOne: false
       referencedColumns: ["terminal_cihaz_id"]
     }
                   ]
+                },"parola_denemeleri": {
+                  Row: {
+                    "basarili": boolean,"deneme_id": string,"deneme_zamani": string,"kullanici_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "basarili": boolean,"deneme_id"?: string,"deneme_zamani"?: string,"kullanici_id": string
+                  }
+                  Update: {
+                    "basarili"?: boolean,"deneme_id"?: string,"deneme_zamani"?: string,"kullanici_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "parola_denemeleri_kullanici_id_fkey"
+      columns: ["kullanici_id"]
+isOneToOne: false
+      referencedRelation: "kullanicilar"
+      referencedColumns: ["kullanici_id"]
+    }
+                  ]
                 },"personeller": {
                   Row: {
                     "birim_adi": string,"kullanici_id": string,"kullanici_turu": Database["public"]['Enums']["kullanici_turu"],"personel_no": string,"personel_turu": Database["public"]['Enums']["personel_turu"],"unvan": string | null
@@ -880,6 +900,18 @@ isOneToOne: false
               "beklenen_ozet": string,"kayitli_ozet": string,"sira_no": number,"sorun": string
             }[]
                            },
+"kullanici_alt_rol_yaz":
+{ Args: { "p_ek": Json,"p_kullanici_id": string,"p_tur": Database["public"]['Enums']["kullanici_turu"] }; Returns: undefined
+                           },
+"kullanici_guncelle":
+{ Args: { "p_ad": string,"p_ek": Json,"p_kullanici_id": string,"p_soyad": string }; Returns: undefined
+                           },
+"kullanici_ice_aktarma_denetle":
+{ Args: { "p_ayrintilar": Json,"p_islem_yapan": string }; Returns: string
+                           },
+"kullanici_olustur_sunucu":
+{ Args: { "p_ad": string,"p_ek": Json,"p_eposta": string,"p_islem_yapan": string,"p_kaynak"?: string,"p_kullanici_id": string,"p_soyad": string,"p_tur": Database["public"]['Enums']["kullanici_turu"] }; Returns: string
+                           },
 "kullanici_pasiflestir":
 { Args: { "p_aciklama": string,"p_kullanici_id": string }; Returns: undefined
                            },
@@ -897,6 +929,9 @@ isOneToOne: false
 "mevcut_kullanici_turu":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["kullanici_turu"]
                            },
+"mevcut_parolayi_dogrula_sunucu":
+{ Args: { "p_kullanici_id": string,"p_parola": string }; Returns: boolean
+                           },
 "oturum_bilgim":
 { Args: Record<PropertyKey, never>; Returns: {
               "aal": string,"ad": string,"kampus_girisi": Database["public"]['Enums']["kampus_girisi"],"kullanici_id": string,"kullanici_turu": Database["public"]['Enums']["kullanici_turu"],"panel_oturumu_gecerli": boolean,"soyad": string,"terminal_id": string,"terminal_kodu": string
@@ -913,6 +948,9 @@ isOneToOne: false
                            },
 "panel_oturumunu_kapat":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"parola_degisimi_denetle":
+{ Args: { "p_kullanici_id": string }; Returns: undefined
                            },
 "plaka_degerlendir_ic":
 { Args: { "p_bariyer_id": string,"p_guven_skoru": number,"p_guvenlik_id": string,"p_kaynak_cihaz": string,"p_olay_kimligi": string,"p_olay_zamani": string,"p_plaka": string,"p_plaka_kaynagi": Database["public"]['Enums']["plaka_kaynagi"],"p_terminal_id": string,"p_yon": Database["public"]['Enums']["gecis_yonu"] }; Returns: Database["public"]['CompositeTypes']["erisim_karari"]

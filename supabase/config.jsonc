@@ -465,6 +465,17 @@
     // },
   },
 
+  // JWT doğrulaması fonksiyonların içinde Supabase Auth ile yapılır (yeni
+  // publishable/secret anahtar düzeniyle uyumlu). terminal-eslestir ve
+  // cihaz-gecidi kullanıcı JWT'si yerine eşleştirme kodu / denetleyici anahtarı kullanır.
+  "functions": {
+    "panel-oturumu": { "verify_jwt": false },
+    "terminal-eslestir": { "verify_jwt": false },
+    "parola-degistir": { "verify_jwt": false },
+    "kullanici-yonet": { "verify_jwt": false },
+    "cihaz-gecidi": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

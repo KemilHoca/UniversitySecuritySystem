@@ -13,7 +13,7 @@ ziyaretçiler ve güvenlik görevlisi işlemlerini tek sistemde yöneten demo uy
 | Kimlik doğrulama | Supabase Auth (e-posta/parola, yönetici için TOTP MFA) |
 | Sunucu mantığı | PostgreSQL fonksiyonları + Supabase Edge Functions (TypeScript/Deno) |
 | Canlı bildirim | Supabase Realtime (Broadcast) |
-| Web | Vite + React + TypeScript + Tailwind CSS *(Aşama 2)* |
+| Web | Vite + React + TypeScript + Tailwind CSS |
 | Mobil | React Native + Expo + EAS Build *(Aşama 4)* |
 | Donanım | TypeScript simülatörü, donanım adaptör arayüzü *(Aşama 3)* |
 
@@ -29,7 +29,7 @@ supabase/
   functions/         Edge Functions
   types/database.ts  Supabase'in ürettiği TypeScript tipleri
   seed.sql           Yerel demo verisi
-apps/web/            Güvenlik ve yönetici web paneli   (Aşama 2)
+apps/web/            Güvenlik ve yönetici web paneli
 apps/mobile/         Öğrenci/personel mobil uygulaması (Aşama 4)
 simulator/           Turnike/bariyer simülatörü         (Aşama 3)
 docs/                Türkçe teknik dokümantasyon
@@ -44,11 +44,23 @@ npx supabase start          # yerel Supabase (ilk çalıştırmada imajlar iner)
 npx supabase db reset       # migration'ları ve seed'i baştan uygular
 npx supabase test db        # veritabanı testleri
 npx supabase gen types typescript --local --schema public > supabase/types/database.ts
+node supabase/tests/functions/duman-testi.mjs   # Edge Function duman testi
 ```
+
+Web paneli (yerel):
+
+```powershell
+cd apps/web
+npm install
+# apps/web/.env.local: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_PROJECT_REF (bkz. apps/web/.env.example)
+npm run dev
+```
+
+İlk kurulumda kulübe bilgisayarı için: yönetici panelinde *Terminaller* → *Eşleştirme kodu üret*, ardından kulübe bilgisayarında `/terminal-eslestir`.
 
 ## Dokümantasyon
 
-- [Mimari](docs/mimari.md) *(Aşama 2'de tamamlanacak)*
+- [Mimari](docs/mimari.md)
 - [Veritabanı](docs/veritabani.md) · [ER diyagramı](docs/er-diyagrami.mmd)
 - [Güvenlik ve RLS](docs/guvenlik-ve-rls.md)
 - [Erişim kuralları](docs/erisim-kurallari.md)
