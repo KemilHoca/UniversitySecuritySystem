@@ -115,7 +115,13 @@ npx eas-cli@latest build --platform android --profile preview
 npx eas-cli@latest build --platform ios --profile preview
 ```
 
-### 3.4 Platform gereksinimleri ve sınırlar (dürüst özet)
+### 3.4 Mevcut EAS kurulumu (2026-12-10)
+- Expo projesi: `@kemilhoca/kampus-gecis-demo` (`eas init`; proje kimliği `app.json` → `extra.eas.projectId`).
+- EAS ortam değişkenleri (`preview` ve `production`, düz metin — gizli değildir): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (bulut projesi). `.env.local` derlemeye yüklenmez (gitignore).
+- Android imzalama anahtarı EAS sunucusunda üretildi ve orada saklanır (yerelde anahtar dosyası yok).
+- İlk Android `preview` APK derlemesi başlatıldı (bkz. expo.dev → projeler → kampus-gecis-demo → Builds).
+
+### 3.5 Platform gereksinimleri ve sınırlar (dürüst özet)
 - **Expo hesabı** ücretsizdir; ücretsiz planda derleme sayısı ve kuyruk bekleme süresi sınırlıdır. Güncel koşullar expo.dev'de kontrol edilmelidir.
 - **Android:** `preview` profili imzalı bir **APK** üretir; EAS imzalama anahtarını kendisi oluşturabilir. APK, telefonda "bilinmeyen kaynaklardan yükleme" izni verilerek kurulur. Google Play'e yüklemek (AAB) ayrıca bir Google Play geliştirici hesabı (tek seferlik ücretli) gerektirir.
 - **iOS:** Gerçek iPhone'a kurmak (dahili dağıtım / ad hoc) veya **TestFlight** için **Apple Developer Program üyeliği (yıllık ücretli)** zorunludur; cihazlar dahili dağıtım için kaydedilmelidir. Üyelik olmadan yalnızca macOS'ta iOS Simülatör derlemesi (`preview-ios-simulator`) veya Expo Go ile deneme yapılabilir. "Her iPhone'a doğrudan kurulur" gibi bir durum **yoktur**.
