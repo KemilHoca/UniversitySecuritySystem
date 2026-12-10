@@ -78,6 +78,30 @@ Arayüz: http://127.0.0.1:5180
 
 Simülatör yalnızca `127.0.0.1` adresine bağlanır ve internete yayınlanmamalıdır (anahtarları tutar).
 
+### Güvenlik panelinden başlatma (DEMO)
+Güvenlik panelinin üstündeki **Demo · Kapı simülatörü** kartı, simülatörün bu bilgisayarda çalışıp çalışmadığını gösterir; çalışıyorsa **Simülatörü aç**, çalışmıyorsa **Simülatörü başlat** düğmesi çıkar.
+
+Web sayfası bilgisayarda program başlatamaz. Bu yüzden düğme, bilgisayarda **bir kez** tanımlanan `kampus-simulator://` bağlantısını açar; tarayıcı onay ister, Windows `scripts/simulator-baslat.ps1` betiğini çalıştırır. Betik bulut simülatörünü küçültülmüş bir konsol penceresinde başlatır (pencereyi kapatmak simülatörü durdurur) ve `http://127.0.0.1:5181` sayfasını açar.
+
+Kurulum (kulübe/demo bilgisayarında, depo klasöründe; yalnızca geçerli Windows kullanıcısı için, yönetici izni gerekmez):
+```powershell
+npm --prefix simulator install
+```
+```powershell
+npm --prefix simulator run kurulum:bulut -- --onay
+```
+```powershell
+npm --prefix simulator run protokol:kur
+```
+Kaldırma: `npm --prefix simulator run protokol:kaldir`. Depo klasörü taşınırsa `protokol:kur` yeniden çalıştırılır.
+
+Güvenlik notları:
+- Bağlantının içeriği betiğe **verilmez**; başka bir site bu bağlantıyı tetiklese bile yalnızca simülatör başlar (tarayıcı yine onay ister).
+- Panel yalnızca `GET /api/saglik` uç noktasını okuyabilir (CORS yalnızca `https://kampus-guvenlik-demo.vercel.app` ve yerel geliştirme adresleri; liste `SIMULATOR_PANEL_KOKENLERI` ile değiştirilebilir). Yanıtta anahtar, log veya kişi bilgisi yoktur.
+- Simülatörün diğer tüm uç noktaları başka sitelerden gelen istekleri reddeder (Origin kontrolü → 403), yalnızca `application/json` kabul eder (form ile sahte istek → 415) ve yalnızca yerel `Host` başlığını kabul eder (DNS rebinding → 421).
+- Chrome, herkese açık bir sitenin yerel adrese erişimi için bir kez "yerel ağdaki cihazlara erişim" izni sorabilir; izin verilmezse kart "çalışmıyor" gösterir ama düğmeler yine çalışır.
+- Gerçek donanım kurulduğunda `apps/web/src/pages/guard/SimulatorLauncher.tsx`, `GuardDashboard`'daki tek satır ve CSP'deki `http://127.0.0.1:5181` kaldırılır.
+
 ## 5. Arayüzde gösterilebilecek senaryolar
 
 | Senaryo | Nasıl |

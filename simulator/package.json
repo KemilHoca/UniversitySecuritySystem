@@ -8,6 +8,8 @@
     "start": "tsx src/server.ts",
     "start:bulut": "tsx src/server.ts --ortam bulut",
     "kurulum:bulut": "tsx scripts/bulut-kurulum.ts",
+    "protokol:kur": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/protokol-kur.ps1",
+    "protokol:kaldir": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/protokol-kaldir.ps1",
     "kurulum:yerel": "tsx scripts/yerel-kurulum.ts",
     "senaryolar": "tsx test/senaryolar.ts",
     "typecheck": "tsc --noEmit"

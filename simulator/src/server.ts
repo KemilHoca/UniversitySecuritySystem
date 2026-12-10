@@ -108,9 +108,52 @@ function unit(code: unknown): Controller {
 const staticFiles: Record<string, string> = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css' }
 const types: Record<string, string> = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8' }
 
+// Güvenlik paneli (Vercel) yalnızca /api/saglik ile "simülatör çalışıyor mu?" sorusunu
+// sorabilir; bu yanıtta anahtar, log veya kişi bilgisi yoktur. Diğer tüm uç noktalar
+// yalnızca simülatörün kendi sayfasından kullanılabilir.
+const panelOrigins = new Set(
+  (process.env.SIMULATOR_PANEL_KOKENLERI ?? 'https://kampus-guvenlik-demo.vercel.app,http://localhost:5173,http://localhost:4173')
+    .split(',').map((o) => o.trim()).filter(Boolean),
+)
+const selfHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`])
+const selfOrigins = new Set([...selfHosts].map((h) => `http://${h}`))
+
+function healthCors(req: IncomingMessage): Record<string, string> {
+  const origin = req.headers.origin
+  if (!origin || !panelOrigins.has(origin)) return {}
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET',
+    'Access-Control-Allow-Private-Network': 'true',
+    Vary: 'Origin',
+  }
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1')
   try {
+    // DNS yeniden bağlama (rebinding) saldırısına karşı yalnızca yerel Host kabul edilir.
+    if (!selfHosts.has(String(req.headers.host ?? ''))) return json(res, 421, { hata: 'Geçersiz Host.' })
+
+    if (url.pathname === '/api/saglik') {
+      const cors = healthCors(req)
+      if (req.method === 'OPTIONS') {
+        res.writeHead(Object.keys(cors).length ? 204 : 403, cors)
+        return res.end()
+      }
+      if (req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors })
+        return res.end(JSON.stringify({ calisiyor: true, ortam: ortam || 'yerel', merkez_tanimli: Boolean(functionsUrl) }))
+      }
+    }
+
+    // Başka sitelerden gelen istekler (CSRF) reddedilir; tarayıcı Origin başlığını gönderir.
+    const origin = req.headers.origin
+    if (origin && !selfOrigins.has(origin)) return json(res, 403, { hata: 'Bu işlem yalnızca simülatör sayfasından yapılabilir.' })
+    if (req.method === 'POST' && !String(req.headers['content-type'] ?? '').startsWith('application/json')) {
+      return json(res, 415, { hata: 'İçerik türü application/json olmalıdır.' })
+    }
+
     if (req.method === 'GET' && staticFiles[url.pathname]) {
       const file = staticFiles[url.pathname]
       res.writeHead(200, { 'Content-Type': types[file.split('.').pop()!], 'Cache-Control': 'no-store' })

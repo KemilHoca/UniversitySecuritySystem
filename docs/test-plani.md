@@ -93,6 +93,22 @@ Ek doğrulanan kurallar: tek rol (bileşik FK + ertelenmiş kısıt), kullanıc�
 - **Kilit çakışması (deadlock):** denetleyici sinyali girişteki tüm kapı satırlarını her 5 sn'de güncelliyordu; demo sıfırlama ile karşılıklı kilitlenebiliyordu. → sinyal artık kilitli satırı atlar ve yalnızca gerektiğinde yazar (`20261209130400_sinyal_kilit_duzeltmesi.sql`).
 - Testler artık demo yöneticinin MFA kaydına dokunmaz (ayrı yerel test yöneticisi) ve simülatörün denetleyici anahtarını döndürmez.
 
+## Güvenlik panelinden simülatör başlatma (DEMO, 2026-12-10)
+
+| Kontrol | Sonuç |
+|---|---|
+| Panel kaynağından `/api/saglik` (CORS + yerel ağ ön kontrolü) | 200 / 204, izin başlıkları yalnızca panel kaynağına |
+| Yabancı siteden `/api/saglik` | yanıt döner ama CORS izni yok (tarayıcı okuyamaz) |
+| Yabancı siteden / panel sitesinden kart okutma isteği | 403 |
+| `text/plain` POST (form ile sahte istek) | 415 |
+| Sahte `Host` (DNS rebinding) | 421 |
+| Simülatörün kendi arayüzünden kart okutma | izin (bulut) — arayüz etkilenmedi |
+| Güvenlik paneli kartı (yerel, eşleştirilmiş Kuzey terminali): simülatör açıkken / kapalıyken | "çalışıyor · Simülatörü aç" / "çalışmıyor · Simülatörü başlat" |
+| `simulator-baslat.ps1` doğrudan çalıştırma | simülatör 6 sn'de başladı, sağlık uç noktası yanıt verdi |
+| Simülatör senaryoları, Edge duman testi (değişiklik sonrası) | 32 / 32, 42 / 42 |
+
+**Test edilmedi:** `protokol:kur` ile kayıt defterine yazma ve tarayıcıdaki düğmeden protokolün tetiklenmesi (kayıt defteri yazımı kullanıcının kendi terminalinde yapılmalı), canlı sitedeki Chrome "yerel ağ erişimi" izin istemi. Yerel test için tarayıcı, yerel veritabanına doğrudan eklenen tek kullanımlık bir eşleştirme koduyla eşleştirildi (yalnızca yerel; bulutta yapılmadı).
+
 ## Aşama 5'te bulut testinin yakaladığı hatalar (düzeltildi)
 
 - **Pasif hesap girişi 500 veriyordu:** demo verisi pasif hesabı `banned_until = 'infinity'` ile engelliyordu; Supabase Auth bu değeri okuyamadığı için giriş "Database error querying schema" (500) ile düşüyordu. Giriş yine engelleniyordu ama yanıt yanlıştı. → sonlu tarih; yanıt artık `user_banned` (`20261210100000_hesap_engelleme.sql`).

@@ -8,6 +8,7 @@ import { label } from '../../lib/format'
 import { AlertCenter } from './AlertCenter'
 import { GateGrid } from './GateGrid'
 import { ManualOpenDialog, type GateTarget } from './ManualOpenDialog'
+import { SimulatorLauncher } from './SimulatorLauncher'
 import { useGates } from './useGates'
 import { VehiclePanel } from './VehiclePanel'
 import { VisitorPanel } from './VisitorPanel'
@@ -36,6 +37,7 @@ export function GuardDashboard() {
         </div>
         <AlertCenter />
       </div>
+      <SimulatorLauncher />{/* DEMO: gerçek donanımda kaldırılır */}
       <div role="tablist" className="flex gap-1 border-b border-slate-300">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
